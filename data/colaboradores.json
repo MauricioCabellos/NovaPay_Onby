@@ -1,0 +1,1334 @@
+[
+  {
+    "email": "usuario.prueba@novapay.cl",
+    "nombre": "Juan Pérez",
+    "area": "TI",
+    "cargo": "Developer Fullstack (Evaluación)",
+    "reporta_a": "Daniela Osorio",
+    "fecha_ingreso": "2026-01-15",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "carolina.mendez@novapay.cl",
+    "nombre": "Carolina Méndez",
+    "area": "Ejecutiva",
+    "cargo": "CEO",
+    "reporta_a": "Junta Directiva",
+    "fecha_ingreso": "2023-08-17",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "andres.valenzuela@novapay.cl",
+    "nombre": "Andrés Valenzuela",
+    "area": "TI",
+    "cargo": "CTO",
+    "reporta_a": "Carolina Méndez",
+    "fecha_ingreso": "2024-07-17",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "patricio.riquelme@novapay.cl",
+    "nombre": "Patricio Riquelme",
+    "area": "Finanzas",
+    "cargo": "CFO",
+    "reporta_a": "Carolina Méndez",
+    "fecha_ingreso": "2023-10-13",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "daniela.osorio@novapay.cl",
+    "nombre": "Daniela Osorio",
+    "area": "TI",
+    "cargo": "VP de Ingeniería",
+    "reporta_a": "Andrés Valenzuela",
+    "fecha_ingreso": "2026-01-21",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "sebastian.torres@novapay.cl",
+    "nombre": "Sebastián Torres",
+    "area": "Ejecutiva",
+    "cargo": "VP de Infraestructura",
+    "reporta_a": "Andrés Valenzuela",
+    "fecha_ingreso": "2025-05-14",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "valentina.contreras@novapay.cl",
+    "nombre": "Valentina Contreras",
+    "area": "Ejecutiva",
+    "cargo": "VP de Producto",
+    "reporta_a": "Andrés Valenzuela",
+    "fecha_ingreso": "2023-07-11",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "mauricio.figueroa@novapay.cl",
+    "nombre": "Mauricio Figueroa",
+    "area": "Ventas",
+    "cargo": "VP de Ventas",
+    "reporta_a": "Carolina Méndez",
+    "fecha_ingreso": "2025-10-31",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "isabella.morales@novapay.cl",
+    "nombre": "Isabella Morales",
+    "area": "Marketing",
+    "cargo": "VP de Marketing",
+    "reporta_a": "Carolina Méndez",
+    "fecha_ingreso": "2024-02-12",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "francisco.gutierrez@novapay.cl",
+    "nombre": "Francisco Gutierrez",
+    "area": "Legal",
+    "cargo": "Director Legal y Cumplimiento",
+    "reporta_a": "Patricio Riquelme",
+    "fecha_ingreso": "2026-01-21",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "camila.araya@novapay.cl",
+    "nombre": "Camila Araya",
+    "area": "Legal",
+    "cargo": "Gerente de Compliance",
+    "reporta_a": "Francisco Gutierrez",
+    "fecha_ingreso": "2025-07-08",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "alejandra.morales@novapay.cl",
+    "nombre": "Alejandra Morales",
+    "area": "Finanzas",
+    "cargo": "Gerente de Finanzas",
+    "reporta_a": "Patricio Riquelme",
+    "fecha_ingreso": "2023-01-14",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "roberto.sanchez@novapay.cl",
+    "nombre": "Roberto Sánchez",
+    "area": "Finanzas",
+    "cargo": "Gerente de Contabilidad",
+    "reporta_a": "Patricio Riquelme",
+    "fecha_ingreso": "2023-11-23",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "jorge.ramirez@novapay.cl",
+    "nombre": "Jorge Ramírez",
+    "area": "Operaciones",
+    "cargo": "Director de Operaciones",
+    "reporta_a": "Carolina Méndez",
+    "fecha_ingreso": "2024-11-27",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "fernanda.lopez@novapay.cl",
+    "nombre": "Fernanda López",
+    "area": "Operaciones",
+    "cargo": "Gerente de Soporte al Merchant",
+    "reporta_a": "Jorge Ramírez",
+    "fecha_ingreso": "2024-03-16",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "diego.herrera@novapay.cl",
+    "nombre": "Diego Herrera",
+    "area": "Operaciones",
+    "cargo": "Gerente de KYC / AML",
+    "reporta_a": "Jorge Ramírez",
+    "fecha_ingreso": "2024-11-20",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "andrea.guzman@novapay.cl",
+    "nombre": "Andrea Guzmán",
+    "area": "RRHH",
+    "cargo": "Directora de Personas",
+    "reporta_a": "Carolina Méndez",
+    "fecha_ingreso": "2025-02-17",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "nicolas.bravo@novapay.cl",
+    "nombre": "Nicolás Bravo",
+    "area": "RRHH",
+    "cargo": "Gerente de Compensaciones y Beneficios",
+    "reporta_a": "Andrea Guzmán",
+    "fecha_ingreso": "2024-12-05",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "paula.castillo@novapay.cl",
+    "nombre": "Paula Castillo",
+    "area": "RRHH",
+    "cargo": "Gerente de Capacitación",
+    "reporta_a": "Andrea Guzmán",
+    "fecha_ingreso": "2023-03-30",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "ricardo.fuentes@novapay.cl",
+    "nombre": "Ricardo Fuentes",
+    "area": "TI",
+    "cargo": "VP de Ciberseguridad",
+    "reporta_a": "Andrés Valenzuela",
+    "fecha_ingreso": "2026-01-03",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "mariajose.pizarro@novapay.cl",
+    "nombre": "María José Pizarro",
+    "area": "Ejecutiva",
+    "cargo": "VP de Relaciones Corporativas",
+    "reporta_a": "Carolina Méndez",
+    "fecha_ingreso": "2025-02-14",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "alejandro.sepulveda@novapay.cl",
+    "nombre": "Alejandro Sepúlveda",
+    "area": "Ejecutiva",
+    "cargo": "VP de Strategic Partnerships",
+    "reporta_a": "Carolina Méndez",
+    "fecha_ingreso": "2024-08-23",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "cristobal.navarro@novapay.cl",
+    "nombre": "Cristóbal Navarro",
+    "area": "TI",
+    "cargo": "Lead Backend",
+    "reporta_a": "Daniela Osorio",
+    "fecha_ingreso": "2025-01-10",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "mariajose.pizarro@novapay.cl",
+    "nombre": "María José Pizarro",
+    "area": "TI",
+    "cargo": "Lead Frontend",
+    "reporta_a": "Daniela Osorio",
+    "fecha_ingreso": "2023-05-23",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "felipe.contreras@novapay.cl",
+    "nombre": "Felipe Contreras",
+    "area": "TI",
+    "cargo": "Lead Mobile",
+    "reporta_a": "Daniela Osorio",
+    "fecha_ingreso": "2024-04-11",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.reyes@novapay.cl",
+    "nombre": "Catalina Reyes",
+    "area": "TI",
+    "cargo": "Lead Data",
+    "reporta_a": "Daniela Osorio",
+    "fecha_ingreso": "2023-06-13",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "tomas.munoz@novapay.cl",
+    "nombre": "Tomás Muñoz",
+    "area": "TI",
+    "cargo": "Lead DevOps",
+    "reporta_a": "Sebastián Torres",
+    "fecha_ingreso": "2023-07-26",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "andres.munoz@novapay.cl",
+    "nombre": "Andrés Muñoz",
+    "area": "TI",
+    "cargo": "Developer Backend",
+    "reporta_a": "Cristóbal Navarro",
+    "fecha_ingreso": "2025-07-17",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "valentina.espinoza@novapay.cl",
+    "nombre": "Valentina Espinoza",
+    "area": "TI",
+    "cargo": "Developer Backend",
+    "reporta_a": "Cristóbal Navarro",
+    "fecha_ingreso": "2025-01-17",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "matias.rojas@novapay.cl",
+    "nombre": "Matías Rojas",
+    "area": "TI",
+    "cargo": "Developer Backend",
+    "reporta_a": "Cristóbal Navarro",
+    "fecha_ingreso": "2024-12-28",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "carolina.reyes@novapay.cl",
+    "nombre": "Carolina Reyes",
+    "area": "TI",
+    "cargo": "Developer Frontend",
+    "reporta_a": "María José Pizarro",
+    "fecha_ingreso": "2024-06-30",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "sebastian.silva@novapay.cl",
+    "nombre": "Sebastián Silva",
+    "area": "TI",
+    "cargo": "Developer Frontend",
+    "reporta_a": "María José Pizarro",
+    "fecha_ingreso": "2023-05-27",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "isidora.munoz@novapay.cl",
+    "nombre": "Isidora Muñoz",
+    "area": "TI",
+    "cargo": "Developer Frontend",
+    "reporta_a": "María José Pizarro",
+    "fecha_ingreso": "2023-12-17",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "francisco.arce@novapay.cl",
+    "nombre": "Francisco Arce",
+    "area": "TI",
+    "cargo": "Developer Mobile",
+    "reporta_a": "Felipe Contreras",
+    "fecha_ingreso": "2024-05-16",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "andrea.soto@novapay.cl",
+    "nombre": "Andrea Soto",
+    "area": "TI",
+    "cargo": "Developer Mobile",
+    "reporta_a": "Felipe Contreras",
+    "fecha_ingreso": "2025-02-16",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "juanpablo.fuentes@novapay.cl",
+    "nombre": "Juan Pablo Fuentes",
+    "area": "TI",
+    "cargo": "Data Engineer",
+    "reporta_a": "Catalina Reyes",
+    "fecha_ingreso": "2024-03-25",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.bravo@novapay.cl",
+    "nombre": "Catalina Bravo",
+    "area": "TI",
+    "cargo": "Data Scientist",
+    "reporta_a": "Catalina Reyes",
+    "fecha_ingreso": "2023-04-25",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.contreras@novapay.cl",
+    "nombre": "Matías Contreras",
+    "area": "TI",
+    "cargo": "DevOps Engineer",
+    "reporta_a": "Tomás Muñoz",
+    "fecha_ingreso": "2023-03-07",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "valentina.araya@novapay.cl",
+    "nombre": "Valentina Araya",
+    "area": "TI",
+    "cargo": "QA Automation",
+    "reporta_a": "Tomás Muñoz",
+    "fecha_ingreso": "2025-04-01",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "andres.lopez@novapay.cl",
+    "nombre": "Andrés López",
+    "area": "TI",
+    "cargo": "QA Manual",
+    "reporta_a": "Tomás Muñoz",
+    "fecha_ingreso": "2024-03-08",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "isabella.rojas@novapay.cl",
+    "nombre": "Isabella Rojas",
+    "area": "TI",
+    "cargo": "UX Researcher",
+    "reporta_a": "María José Pizarro",
+    "fecha_ingreso": "2024-10-06",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "sebastian.fuentes@novapay.cl",
+    "nombre": "Sebastián Fuentes",
+    "area": "TI",
+    "cargo": "Scrum Master",
+    "reporta_a": "Daniela Osorio",
+    "fecha_ingreso": "2025-10-19",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "carolina.munoz@novapay.cl",
+    "nombre": "Carolina Muñoz",
+    "area": "TI",
+    "cargo": "Developer Backend",
+    "reporta_a": "Cristóbal Navarro",
+    "fecha_ingreso": "2025-07-28",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "matias.reyes@novapay.cl",
+    "nombre": "Matías Reyes",
+    "area": "TI",
+    "cargo": "Developer Backend",
+    "reporta_a": "Cristóbal Navarro",
+    "fecha_ingreso": "2023-10-13",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "isidora.arce@novapay.cl",
+    "nombre": "Isidora Arce",
+    "area": "TI",
+    "cargo": "Developer Frontend",
+    "reporta_a": "María José Pizarro",
+    "fecha_ingreso": "2026-01-08",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "andres.silva@novapay.cl",
+    "nombre": "Andrés Silva",
+    "area": "TI",
+    "cargo": "Developer Frontend",
+    "reporta_a": "María José Pizarro",
+    "fecha_ingreso": "2025-05-27",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "valeria.rojas@novapay.cl",
+    "nombre": "Valeria Rojas",
+    "area": "TI",
+    "cargo": "Developer Mobile",
+    "reporta_a": "Felipe Contreras",
+    "fecha_ingreso": "2025-03-28",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "francisco.castillo@novapay.cl",
+    "nombre": "Francisco Castillo",
+    "area": "TI",
+    "cargo": "Developer Mobile",
+    "reporta_a": "Felipe Contreras",
+    "fecha_ingreso": "2023-10-11",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.fuentes@novapay.cl",
+    "nombre": "Catalina Fuentes",
+    "area": "TI",
+    "cargo": "Data Engineer",
+    "reporta_a": "Catalina Reyes",
+    "fecha_ingreso": "2023-07-06",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "sebastian.espinoza@novapay.cl",
+    "nombre": "Sebastián Espinoza",
+    "area": "TI",
+    "cargo": "Data Scientist",
+    "reporta_a": "Catalina Reyes",
+    "fecha_ingreso": "2023-08-13",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "andrea.contreras@novapay.cl",
+    "nombre": "Andrea Contreras",
+    "area": "TI",
+    "cargo": "DevOps Engineer",
+    "reporta_a": "Tomás Muñoz",
+    "fecha_ingreso": "2023-11-24",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.munoz@novapay.cl",
+    "nombre": "Matías Muñoz",
+    "area": "TI",
+    "cargo": "DevOps Engineer",
+    "reporta_a": "Tomás Muñoz",
+    "fecha_ingreso": "2025-05-14",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "valentina.osorio@novapay.cl",
+    "nombre": "Valentina Osorio",
+    "area": "TI",
+    "cargo": "QA Automation",
+    "reporta_a": "Tomás Muñoz",
+    "fecha_ingreso": "2025-02-27",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "alejandro.bravo@novapay.cl",
+    "nombre": "Alejandro Bravo",
+    "area": "TI",
+    "cargo": "QA Automation",
+    "reporta_a": "Tomás Muñoz",
+    "fecha_ingreso": "2025-08-16",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "francisca.riquelme@novapay.cl",
+    "nombre": "Francisca Riquelme",
+    "area": "TI",
+    "cargo": "UX Researcher",
+    "reporta_a": "María José Pizarro",
+    "fecha_ingreso": "2023-01-24",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "diego.araya@novapay.cl",
+    "nombre": "Diego Araya",
+    "area": "TI",
+    "cargo": "Scrum Master",
+    "reporta_a": "Daniela Osorio",
+    "fecha_ingreso": "2023-08-23",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.valenzuela@novapay.cl",
+    "nombre": "Catalina Valenzuela",
+    "area": "TI",
+    "cargo": "Data Engineer",
+    "reporta_a": "Catalina Reyes",
+    "fecha_ingreso": "2026-01-04",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "andres.osorio@novapay.cl",
+    "nombre": "Andrés Osorio",
+    "area": "TI",
+    "cargo": "Developer Backend",
+    "reporta_a": "Cristóbal Navarro",
+    "fecha_ingreso": "2024-11-27",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "isidora.silva@novapay.cl",
+    "nombre": "Isidora Silva",
+    "area": "TI",
+    "cargo": "Developer Frontend",
+    "reporta_a": "María José Pizarro",
+    "fecha_ingreso": "2025-06-09",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "francisco.reyes@novapay.cl",
+    "nombre": "Francisco Reyes",
+    "area": "TI",
+    "cargo": "Developer Mobile",
+    "reporta_a": "Felipe Contreras",
+    "fecha_ingreso": "2023-01-07",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "daniela.fuentes@novapay.cl",
+    "nombre": "Daniela Fuentes",
+    "area": "TI",
+    "cargo": "Data Engineer",
+    "reporta_a": "Catalina Reyes",
+    "fecha_ingreso": "2024-06-23",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "sebastian.soto@novapay.cl",
+    "nombre": "Sebastián Soto",
+    "area": "TI",
+    "cargo": "DevOps Engineer",
+    "reporta_a": "Tomás Muñoz",
+    "fecha_ingreso": "2024-01-01",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "carolina.salazar@novapay.cl",
+    "nombre": "Carolina Salazar",
+    "area": "TI",
+    "cargo": "QA Automation",
+    "reporta_a": "Tomás Muñoz",
+    "fecha_ingreso": "2023-08-06",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.jara@novapay.cl",
+    "nombre": "Matías Jara",
+    "area": "TI",
+    "cargo": "UX Researcher",
+    "reporta_a": "María José Pizarro",
+    "fecha_ingreso": "2024-09-03",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "valeria.silva@novapay.cl",
+    "nombre": "Valeria Silva",
+    "area": "TI",
+    "cargo": "Developer Backend",
+    "reporta_a": "Cristóbal Navarro",
+    "fecha_ingreso": "2025-11-05",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "francisco.munoz@novapay.cl",
+    "nombre": "Francisco Muñoz",
+    "area": "TI",
+    "cargo": "Developer Frontend",
+    "reporta_a": "María José Pizarro",
+    "fecha_ingreso": "2023-11-10",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.bravo@novapay.cl",
+    "nombre": "Catalina Bravo",
+    "area": "TI",
+    "cargo": "Developer Mobile",
+    "reporta_a": "Felipe Contreras",
+    "fecha_ingreso": "2023-11-27",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "sebastian.aravena@novapay.cl",
+    "nombre": "Sebastián Aravena",
+    "area": "TI",
+    "cargo": "Data Scientist",
+    "reporta_a": "Catalina Reyes",
+    "fecha_ingreso": "2025-12-22",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "isidora.salazar@novapay.cl",
+    "nombre": "Isidora Salazar",
+    "area": "TI",
+    "cargo": "DevOps Engineer",
+    "reporta_a": "Tomás Muñoz",
+    "fecha_ingreso": "2024-10-25",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "andrea.aravena@novapay.cl",
+    "nombre": "Andrea Aravena",
+    "area": "TI",
+    "cargo": "QA Automation",
+    "reporta_a": "Tomás Muñoz",
+    "fecha_ingreso": "2023-08-18",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "diego.munoz@novapay.cl",
+    "nombre": "Diego Muñoz",
+    "area": "TI",
+    "cargo": "Developer Backend",
+    "reporta_a": "Cristóbal Navarro",
+    "fecha_ingreso": "2024-09-21",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "francisca.rojas@novapay.cl",
+    "nombre": "Francisca Rojas",
+    "area": "TI",
+    "cargo": "UX Researcher",
+    "reporta_a": "María José Pizarro",
+    "fecha_ingreso": "2024-05-08",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "juanpablo.espinoza@novapay.cl",
+    "nombre": "Juan Pablo Espinoza",
+    "area": "Ejecutiva",
+    "cargo": "Product Owner Core",
+    "reporta_a": "Valentina Contreras",
+    "fecha_ingreso": "2023-06-11",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "antonia.silva@novapay.cl",
+    "nombre": "Antonia Silva",
+    "area": "Ejecutiva",
+    "cargo": "Product Owner Mercado",
+    "reporta_a": "Valentina Contreras",
+    "fecha_ingreso": "2025-09-22",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.gonzalez@novapay.cl",
+    "nombre": "Matías González",
+    "area": "Ejecutiva",
+    "cargo": "Product Owner Analytics",
+    "reporta_a": "Valentina Contreras",
+    "fecha_ingreso": "2025-12-26",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "sebastian.rojas@novapay.cl",
+    "nombre": "Sebastián Rojas",
+    "area": "Ventas",
+    "cargo": "Key Account Manager Enterprise",
+    "reporta_a": "Mauricio Figueroa",
+    "fecha_ingreso": "2023-09-20",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "valentina.arce@novapay.cl",
+    "nombre": "Valentina Arce",
+    "area": "Ventas",
+    "cargo": "Key Account Manager PyME",
+    "reporta_a": "Mauricio Figueroa",
+    "fecha_ingreso": "2026-01-30",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "francisco.jara@novapay.cl",
+    "nombre": "Francisco Jara",
+    "area": "Ventas",
+    "cargo": "SDR Senior",
+    "reporta_a": "Mauricio Figueroa",
+    "fecha_ingreso": "2025-12-16",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "carolina.silva@novapay.cl",
+    "nombre": "Carolina Silva",
+    "area": "Ventas",
+    "cargo": "Account Executive Enterprise",
+    "reporta_a": "Sebastián Rojas",
+    "fecha_ingreso": "2025-05-16",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.arce@novapay.cl",
+    "nombre": "Matías Arce",
+    "area": "Ventas",
+    "cargo": "Account Executive PyME",
+    "reporta_a": "Valentina Arce",
+    "fecha_ingreso": "2026-01-09",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "valentina.fuentes@novapay.cl",
+    "nombre": "Valentina Fuentes",
+    "area": "Ventas",
+    "cargo": "Account Executive PyME",
+    "reporta_a": "Valentina Arce",
+    "fecha_ingreso": "2024-02-16",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "andres.reyes@novapay.cl",
+    "nombre": "Andrés Reyes",
+    "area": "Ventas",
+    "cargo": "SDR",
+    "reporta_a": "Francisco Jara",
+    "fecha_ingreso": "2025-03-28",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.rojas@novapay.cl",
+    "nombre": "Catalina Rojas",
+    "area": "Ventas",
+    "cargo": "SDR",
+    "reporta_a": "Francisco Jara",
+    "fecha_ingreso": "2025-02-03",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "andres.munoz@novapay.cl",
+    "nombre": "Andrés Muñoz",
+    "area": "Ventas",
+    "cargo": "Account Executive PyME",
+    "reporta_a": "Valentina Arce",
+    "fecha_ingreso": "2025-11-25",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "francisca.araya@novapay.cl",
+    "nombre": "Francisca Araya",
+    "area": "Ventas",
+    "cargo": "SDR Senior",
+    "reporta_a": "Francisco Jara",
+    "fecha_ingreso": "2024-05-22",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.salazar@novapay.cl",
+    "nombre": "Matías Salazar",
+    "area": "Ventas",
+    "cargo": "Account Executive Enterprise",
+    "reporta_a": "Sebastián Rojas",
+    "fecha_ingreso": "2024-11-23",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "valeria.soto@novapay.cl",
+    "nombre": "Valeria Soto",
+    "area": "Ventas",
+    "cargo": "SDR Junior",
+    "reporta_a": "Francisco Jara",
+    "fecha_ingreso": "2024-04-16",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "andrea.morales@novapay.cl",
+    "nombre": "Andrea Morales",
+    "area": "Ventas",
+    "cargo": "Account Executive Enterprise",
+    "reporta_a": "Sebastián Rojas",
+    "fecha_ingreso": "2023-01-15",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "diego.cifuentes@novapay.cl",
+    "nombre": "Diego Cifuentes",
+    "area": "Ventas",
+    "cargo": "SDR",
+    "reporta_a": "Francisco Jara",
+    "fecha_ingreso": "2023-05-01",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "camila.zapata@novapay.cl",
+    "nombre": "Camila Zapata",
+    "area": "Ventas",
+    "cargo": "Account Executive PyME",
+    "reporta_a": "Valentina Arce",
+    "fecha_ingreso": "2023-03-06",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "felipe.cifuentes@novapay.cl",
+    "nombre": "Felipe Cifuentes",
+    "area": "Ventas",
+    "cargo": "SDR",
+    "reporta_a": "Francisco Jara",
+    "fecha_ingreso": "2023-05-26",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "valentina.ortiz@novapay.cl",
+    "nombre": "Valentina Ortiz",
+    "area": "Ventas",
+    "cargo": "Account Executive Enterprise",
+    "reporta_a": "Sebastián Rojas",
+    "fecha_ingreso": "2024-07-24",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "sebastian.contreras@novapay.cl",
+    "nombre": "Sebastián Contreras",
+    "area": "Ventas",
+    "cargo": "Account Executive Enterprise",
+    "reporta_a": "Sebastián Rojas",
+    "fecha_ingreso": "2024-03-14",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.muñoz@novapay.cl",
+    "nombre": "Catalina Muñoz",
+    "area": "Ventas",
+    "cargo": "SDR",
+    "reporta_a": "Francisco Jara",
+    "fecha_ingreso": "2025-08-26",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.arce@novapay.cl",
+    "nombre": "Matías Arce",
+    "area": "Ventas",
+    "cargo": "Account Executive PyME",
+    "reporta_a": "Valentina Arce",
+    "fecha_ingreso": "2025-08-26",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.muñoz@novapay.cl",
+    "nombre": "Catalina Muñoz",
+    "area": "Ventas",
+    "cargo": "SDR",
+    "reporta_a": "Francisco Jara",
+    "fecha_ingreso": "2024-01-25",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "andres.valenzuela@novapay.cl",
+    "nombre": "Andrés Valenzuela",
+    "area": "TI",
+    "cargo": "Account Executive Enterprise",
+    "reporta_a": "Sebastián Rojas",
+    "fecha_ingreso": "2025-06-01",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "valentina.valenzuela@novapay.cl",
+    "nombre": "Valentina Valenzuela",
+    "area": "Ventas",
+    "cargo": "Account Executive PyME",
+    "reporta_a": "Valentina Arce",
+    "fecha_ingreso": "2025-04-21",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "camila.vergara@novapay.cl",
+    "nombre": "Camila Vergara",
+    "area": "Ventas",
+    "cargo": "SDR Junior",
+    "reporta_a": "Francisco Jara",
+    "fecha_ingreso": "2023-04-21",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "andrea.salazar@novapay.cl",
+    "nombre": "Andrea Salazar",
+    "area": "Marketing",
+    "cargo": "Content Manager",
+    "reporta_a": "Isabella Morales",
+    "fecha_ingreso": "2023-07-21",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "felipe.bravo@novapay.cl",
+    "nombre": "Felipe Bravo",
+    "area": "Marketing",
+    "cargo": "Growth Marketing Lead",
+    "reporta_a": "Isabella Morales",
+    "fecha_ingreso": "2024-11-25",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "isidora.torres@novapay.cl",
+    "nombre": "Isidora Torres",
+    "area": "TI",
+    "cargo": "Diseñadora UX/UI",
+    "reporta_a": "Isabella Morales",
+    "fecha_ingreso": "2023-08-12",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "andrea.muñoz@novapay.cl",
+    "nombre": "Andrea Muñoz",
+    "area": "Marketing",
+    "cargo": "Community Manager",
+    "reporta_a": "Isabella Torres",
+    "fecha_ingreso": "2024-01-25",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "alejandro.sepulveda@novapay.cl",
+    "nombre": "Alejandro Sepúlveda",
+    "area": "Marketing",
+    "cargo": "Brand Manager",
+    "reporta_a": "Isabella Morales",
+    "fecha_ingreso": "2023-10-15",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "francisco.silva@novapay.cl",
+    "nombre": "Francisco Silva",
+    "area": "Marketing",
+    "cargo": "SEO/SEM Specialist",
+    "reporta_a": "Felipe Bravo",
+    "fecha_ingreso": "2024-07-24",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "daniela.bravo@novapay.cl",
+    "nombre": "Daniela Bravo",
+    "area": "Marketing",
+    "cargo": "Social Media Manager",
+    "reporta_a": "Felipe Bravo",
+    "fecha_ingreso": "2023-06-04",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.jara@novapay.cl",
+    "nombre": "Matías Jara",
+    "area": "Marketing",
+    "cargo": "Email Marketing Specialist",
+    "reporta_a": "Felipe Bravo",
+    "fecha_ingreso": "2026-02-01",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "sebastian.araya@novapay.cl",
+    "nombre": "Sebastián Araya",
+    "area": "Marketing",
+    "cargo": "Video Editor",
+    "reporta_a": "Andrea Salazar",
+    "fecha_ingreso": "2026-01-12",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "isidora.silva@novapay.cl",
+    "nombre": "Isidora Silva",
+    "area": "Marketing",
+    "cargo": "Content Specialist",
+    "reporta_a": "Andrea Salazar",
+    "fecha_ingreso": "2023-07-11",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "francisca.rojas@novapay.cl",
+    "nombre": "Francisca Rojas",
+    "area": "Marketing",
+    "cargo": "Performance Marketing Analyst",
+    "reporta_a": "Felipe Bravo",
+    "fecha_ingreso": "2024-04-29",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "daniela.muñoz@novapay.cl",
+    "nombre": "Daniela Muñoz",
+    "area": "Marketing",
+    "cargo": "Social Media Manager",
+    "reporta_a": "Felipe Bravo",
+    "fecha_ingreso": "2025-09-21",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.silva@novapay.cl",
+    "nombre": "Matías Silva",
+    "area": "Marketing",
+    "cargo": "Email Marketing Specialist",
+    "reporta_a": "Felipe Bravo",
+    "fecha_ingreso": "2025-04-01",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "carolina.fuentes@novapay.cl",
+    "nombre": "Carolina Fuentes",
+    "area": "Ejecutiva",
+    "cargo": "Abogada Senior",
+    "reporta_a": "Camila Araya",
+    "fecha_ingreso": "2023-12-04",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.espinoza@novapay.cl",
+    "nombre": "Matías Espinoza",
+    "area": "Legal",
+    "cargo": "Analista de Compliance",
+    "reporta_a": "Camila Araya",
+    "fecha_ingreso": "2025-03-10",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.silva@novapay.cl",
+    "nombre": "Catalina Silva",
+    "area": "Legal",
+    "cargo": "Asistente Legal",
+    "reporta_a": "Francisco Gutierrez",
+    "fecha_ingreso": "2025-07-20",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.araya@novapay.cl",
+    "nombre": "Matías Araya",
+    "area": "Legal",
+    "cargo": "Analista de Normativa",
+    "reporta_a": "Camila Araya",
+    "fecha_ingreso": "2025-09-23",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "valentina.fuentes@novapay.cl",
+    "nombre": "Valentina Fuentes",
+    "area": "Legal",
+    "cargo": "Asistente Legal",
+    "reporta_a": "Francisco Gutierrez",
+    "fecha_ingreso": "2024-08-30",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "francisco.fuentes@novapay.cl",
+    "nombre": "Francisco Fuentes",
+    "area": "Legal",
+    "cargo": "Analista de Normativa",
+    "reporta_a": "Camila Araya",
+    "fecha_ingreso": "2023-04-30",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "valeria.rojas@novapay.cl",
+    "nombre": "Valeria Rojas",
+    "area": "Finanzas",
+    "cargo": "Contadora Senior",
+    "reporta_a": "Alejandra Muñoz",
+    "fecha_ingreso": "2026-01-15",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "sebastian.perez@novapay.cl",
+    "nombre": "Sebastián Pérez",
+    "area": "Finanzas",
+    "cargo": "Analista Financiero",
+    "reporta_a": "Alejandra Muñoz",
+    "fecha_ingreso": "2024-10-04",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "mariaignacia.lopez@novapay.cl",
+    "nombre": "María Ignacia López",
+    "area": "Finanzas",
+    "cargo": "Analista de Tesorería",
+    "reporta_a": "Roberto Sánchez",
+    "fecha_ingreso": "2025-09-03",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "valentina.muñoz@novapay.cl",
+    "nombre": "Valentina Muñoz",
+    "area": "Finanzas",
+    "cargo": "Contadora",
+    "reporta_a": "Alejandra Muñoz",
+    "fecha_ingreso": "2025-12-23",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "tomas.espinoza@novapay.cl",
+    "nombre": "Tomás Espinoza",
+    "area": "Finanzas",
+    "cargo": "Analista de Crédito",
+    "reporta_a": "Alejandra Muñoz",
+    "fecha_ingreso": "2025-11-06",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "carolina.araya@novapay.cl",
+    "nombre": "Carolina Araya",
+    "area": "Finanzas",
+    "cargo": "Asistente de Tesorería",
+    "reporta_a": "Roberto Sánchez",
+    "fecha_ingreso": "2024-01-16",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "juancarlos.munoz@novapay.cl",
+    "nombre": "Juan Carlos Muñoz",
+    "area": "Operaciones",
+    "cargo": "Analista de Soporte 1° Nivel",
+    "reporta_a": "Fernanda López",
+    "fecha_ingreso": "2023-05-20",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "daniela.vergara@novapay.cl",
+    "nombre": "Daniela Vergara",
+    "area": "Operaciones",
+    "cargo": "Analista de Soporte 2° Nivel",
+    "reporta_a": "Fernanda López",
+    "fecha_ingreso": "2024-04-26",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "felipe.contreras@novapay.cl",
+    "nombre": "Felipe Contreras",
+    "area": "Operaciones",
+    "cargo": "Analista KYC Senior",
+    "reporta_a": "Diego Herrera",
+    "fecha_ingreso": "2024-05-19",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "camila.soto@novapay.cl",
+    "nombre": "Camila Soto",
+    "area": "Operaciones",
+    "cargo": "Analista AML",
+    "reporta_a": "Diego Herrera",
+    "fecha_ingreso": "2023-03-23",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "sebastian.silva@novapay.cl",
+    "nombre": "Sebastián Silva",
+    "area": "Operaciones",
+    "cargo": "Analista de Soporte 1° Nivel",
+    "reporta_a": "Fernanda López",
+    "fecha_ingreso": "2025-05-08",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "isidora.reyes@novapay.cl",
+    "nombre": "Isidora Reyes",
+    "area": "Operaciones",
+    "cargo": "Analista de Soporte 1° Nivel",
+    "reporta_a": "Fernanda López",
+    "fecha_ingreso": "2025-12-06",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "felipe.salazar@novapay.cl",
+    "nombre": "Felipe Salazar",
+    "area": "Operaciones",
+    "cargo": "Analista de Soporte 2° Nivel",
+    "reporta_a": "Fernanda López",
+    "fecha_ingreso": "2024-06-18",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.muñoz@novapay.cl",
+    "nombre": "Catalina Muñoz",
+    "area": "Operaciones",
+    "cargo": "Analista KYC",
+    "reporta_a": "Diego Herrera",
+    "fecha_ingreso": "2024-10-05",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.silva@novapay.cl",
+    "nombre": "Matías Silva",
+    "area": "Operaciones",
+    "cargo": "Analista KYC",
+    "reporta_a": "Diego Herrera",
+    "fecha_ingreso": "2025-03-21",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "valentina.araya@novapay.cl",
+    "nombre": "Valentina Araya",
+    "area": "Operaciones",
+    "cargo": "Analista AML",
+    "reporta_a": "Diego Herrera",
+    "fecha_ingreso": "2024-09-06",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "sebastian.aravena@novapay.cl",
+    "nombre": "Sebastián Aravena",
+    "area": "Operaciones",
+    "cargo": "Analista AML",
+    "reporta_a": "Diego Herrera",
+    "fecha_ingreso": "2023-05-29",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "isidora.silva@novapay.cl",
+    "nombre": "Isidora Silva",
+    "area": "Operaciones",
+    "cargo": "Analista de Soporte 1° Nivel",
+    "reporta_a": "Fernanda López",
+    "fecha_ingreso": "2023-07-24",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "andres.castillo@novapay.cl",
+    "nombre": "Andrés Castillo",
+    "area": "Operaciones",
+    "cargo": "Analista de Soporte 2° Nivel",
+    "reporta_a": "Fernanda López",
+    "fecha_ingreso": "2024-03-12",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.fuentes@novapay.cl",
+    "nombre": "Catalina Fuentes",
+    "area": "Operaciones",
+    "cargo": "Analista KYC",
+    "reporta_a": "Diego Herrera",
+    "fecha_ingreso": "2023-09-29",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "sebastian.araya@novapay.cl",
+    "nombre": "Sebastián Araya",
+    "area": "Operaciones",
+    "cargo": "Analista AML",
+    "reporta_a": "Diego Herrera",
+    "fecha_ingreso": "2023-05-21",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "nicolas.silva@novapay.cl",
+    "nombre": "Nicolás Silva",
+    "area": "RRHH",
+    "cargo": "Business Partner",
+    "reporta_a": "Andrea Guzmán",
+    "fecha_ingreso": "2025-01-26",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.bustamante@novapay.cl",
+    "nombre": "Catalina Bustamante",
+    "area": "RRHH",
+    "cargo": "Coordinadora de Onboarding",
+    "reporta_a": "Andrea Guzmán",
+    "fecha_ingreso": "2025-06-16",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "tomas.aravena@novapay.cl",
+    "nombre": "Tomás Aravena",
+    "area": "RRHH",
+    "cargo": "Coordinador de Beneficios",
+    "reporta_a": "Andrea Guzmán",
+    "fecha_ingreso": "2024-09-11",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "ana.contreras@novapay.cl",
+    "nombre": "Ana Contreras",
+    "area": "RRHH",
+    "cargo": "Coordinadora de Capacitación",
+    "reporta_a": "Paula Castillo",
+    "fecha_ingreso": "2025-12-19",
+    "tipo_contrato": "Plazo Fijo"
+  },
+  {
+    "email": "sebastian.silva@novapay.cl",
+    "nombre": "Sebastián Silva",
+    "area": "RRHH",
+    "cargo": "Asistente de RRHH",
+    "reporta_a": "Andrea Guzmán",
+    "fecha_ingreso": "2024-09-05",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "catalina.aravena@novapay.cl",
+    "nombre": "Catalina Aravena",
+    "area": "RRHH",
+    "cargo": "Asistente de Beneficios",
+    "reporta_a": "Nicolás Bravo",
+    "fecha_ingreso": "2023-08-01",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "francisco.silva@novapay.cl",
+    "nombre": "Francisco Silva",
+    "area": "RRHH",
+    "cargo": "Coordinador de Capacitación",
+    "reporta_a": "Paula Castillo",
+    "fecha_ingreso": "2023-10-03",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "valentina.muñoz@novapay.cl",
+    "nombre": "Valentina Muñoz",
+    "area": "RRHH",
+    "cargo": "Asistente de RRHH",
+    "reporta_a": "Andrea Guzmán",
+    "fecha_ingreso": "2023-08-08",
+    "tipo_contrato": "Indefinido"
+  },
+  {
+    "email": "matias.silva@novapay.cl",
+    "nombre": "Matías Silva",
+    "area": "RRHH",
+    "cargo": "Asistente de Beneficios",
+    "reporta_a": "Nicolás Bravo",
+    "fecha_ingreso": "2023-11-15",
+    "tipo_contrato": "Indefinido"
+  }
+]

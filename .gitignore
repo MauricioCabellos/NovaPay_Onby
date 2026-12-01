@@ -1,0 +1,21 @@
+# Entornos virtuales y dependencias
+venv/
+.venv/
+env/
+
+# Variables de entorno y secretos
+.env
+credenciales.json
+
+# Bases de datos vectoriales y cachés locales
+chroma_db/
+vectorstore_ejemplo/
+CARPETA_DB/
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+# Logs locales de auditoría
+logs/
+*.jsonl
+*.log
