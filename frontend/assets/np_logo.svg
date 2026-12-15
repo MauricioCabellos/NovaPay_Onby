@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 791.17 499.44"><metadata><?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="XMP Core 6.0.0"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmpMM:DocumentID="xmp.did:cb9f5498-bb58-4572-8043-8c369e6bfb9b" xmpMM:InstanceID="xmp.iid:cb9f5498-bb58-4572-8043-8c369e6bfb9b" dcterms:provenance="https://cai-manifests.adobe.com/manifests/urn-c2pa-957c491b-17de-4402-9b8c-e79d77b594a4-adobe"> </rdf:Description></rdf:RDF></x:xmpmeta>
+<?xpacket end="w"?></metadata>
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #c8e4fc;
+      }
+
+      .cls-2 {
+        fill: #10a2e4;
+      }
+
+      .cls-3 {
+        fill: #01648f;
+      }
+    </style>
+  </defs>
+  <path class="cls-3" d="M698.72,60.73l.84-1.69c.14-.29-.92-.32-1.25-.3l-90.31.16-36.57-56.75.22-1.85c.03-.33,1.09-.3,1.97-.3l217.55.02-125.47,270.72-84.52,181.3c-9.25,20.27-25.43,35.51-46.31,42.76-31.08,10.78-64.52.84-85.23-24.69l-178.16-221.34,26.46-59.56,195.99,243.57c4.74,5.78,10.62,8.82,17.95,7.78,5.36-.75,11.95-3.85,14.85-10.09l126.04-270.54L698.72,60.73Z"/>
+  <path class="cls-2" d="M182.84,440.35l37.64,57.6-1.67.52-1.63.69-10.5.1c-.12-.08-.58-.74-.71-.72s-.57.64-.63.75l-4.73.13-2.09-.9h-41.1s-2.06.92-2.06.92l-3.78-.04-9.26-.16-140.73-.1-1.59-.74,93.04-199.31L209.88,47.35c11.38-24.51,32.02-41.96,57.59-46.21,27.06-4.49,55.09,4.42,72.41,26.06l178.59,223.15-26.99,59.98-194.52-244.01c-4.59-5.82-10.65-8.77-17.91-7.88-5.42.66-11.97,3.71-14.9,10.05l-92.74,199.99-79.82,171.64L182.84,440.35Z"/>
+  <polygon class="cls-1" points="220.48 497.95 182.84 440.35 252.43 290.47 290.74 346.06 220.48 497.95"/>
+  <path class="cls-1" d="M571.43,2.15l36.57,56.75-67.02,143.93c-.36.79-1.49,2.22-2.01,1.92l-2.46-1.42-36.59-49.9L568.39,5.61C569.08,4.12,570.61,2.66,571.43,2.15Z"/>
+  <polygon class="cls-1" points="200.61 499.42 155.36 499.44 157.42 498.52 198.52 498.52 200.61 499.42"/>
+  <path class="cls-1" d="M151.58,499.4l-9.26-.16L151.58,499.4Z"/>
+  <path class="cls-1" d="M698.72,60.73l-.41-1.99c.33-.02,1.39,0,1.25.3L698.72,60.73Z"/>
+  <path class="cls-1" d="M1.59,499.14l-1.59-.74L1.59,499.14Z"/>
+  <path class="cls-1" d="M206.68,499.26l-1.34.03c.06-.11.5-.73.63-.75S206.56,499.18,206.68,499.26Z"/>
+  <path class="cls-1" d="M217.18,499.16l1.63-.69C218.49,498.67,217.6,499.15,217.18,499.16Z"/>
+</svg>
