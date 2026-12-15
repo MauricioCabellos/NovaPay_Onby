@@ -129,6 +129,12 @@ def estado_servicio():
     }
 
 
+@app.get("/health", include_in_schema=False)
+def estado_servicio_alias():
+    """Alias corto de /api/health para monitores y balanceadores de carga."""
+    return estado_servicio()
+
+
 @app.post("/api/auth", tags=["Autenticación"])
 def autenticar(solicitud: SolicitudAutenticacion):
     """

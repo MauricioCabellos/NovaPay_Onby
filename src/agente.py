@@ -151,6 +151,7 @@ def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
         fuentes_detectadas = []
         respuesta_ia = modelo_con_herramientas.invoke(mensajes)
         iteraciones = 0
+        llamadas_ejecutadas = 0
 
         # El modelo puede necesitar más de una herramienta para una misma pregunta,
         # por eso repetimos el ciclo mientras las solicite (con un máximo de seguridad).
@@ -161,6 +162,7 @@ def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
             for llamada in respuesta_ia.tool_calls:
                 nombre_tool = llamada["name"]
                 args_tool = dict(llamada.get("args") or {})
+                llamadas_ejecutadas += 1
 
                 # Ajuste automático de parámetros según la herramienta
                 if nombre_tool == "buscar_en_documentacion_onboarding" and not args_tool.get("area_usuario"):
@@ -233,7 +235,7 @@ def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
         evento="CONSULTA_EXITOSA",
         pregunta=pregunta,
         estado_seguridad="APROBADO",
-        detalles={"tipo_ejecucion": "Gemini Tool Binding Directo", "herramientas_ejecutadas": iteraciones, "fuentes": fuentes}
+        detalles={"tipo_ejecucion": "Gemini Tool Binding Directo", "herramientas_ejecutadas": llamadas_ejecutadas, "fuentes": fuentes}
     )
 
     return {
