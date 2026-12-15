@@ -1,0 +1,37 @@
+# Plan de Tareas Pendientes — NovaPay Onby
+
+Este documento detalla el orden secuencial de las etapas próximas para la evolución del proyecto **NovaPay - Onby**.
+
+---
+
+### Fase 1: Frontend (Diseño e Interfaz)
+
+- [x] **Etapa 1:** Propuesta de Wireframe y estructura visual de la interfaz de chat de Onby.
+- [x] **Etapa 2:** Diseño visual entregado (landing NovaSpace / Onby) e incorporado al proyecto.
+- [x] **Etapa 3:** Implementación del Frontend en `frontend/index.html`:
+  - Autenticación simulada por correo corporativo (`@novapay.cl`).
+  - Sesión persistida en `localStorage`, nombre e iniciales dinámicas.
+  - Chat integrado con el contrato de la API (`/api/auth` y `/api/chat`).
+  - Render seguro de respuestas y visualización de fuentes citadas.
+  - Modo demo activo (`DEMO_MODE: true`) hasta que exista el backend.
+- [ ] **Etapa 4 (pendiente):** Cambiar `DEMO_MODE` a `false` cuando el backend FastAPI esté operativo y verificar la integración real end-to-end.
+
+### Fase 2: Exposición de Servicios (Backend API)
+
+- [ ] **Creación del servidor FastAPI (`src/main.py`):**
+  - Endpoint `POST /api/auth` para validar el correo y devolver el perfil del colaborador.
+  - Endpoint `POST /api/chat` para procesar preguntas con el agente, retornar respuesta + `fuentes` + `trace_id`.
+  - Middleware CORS habilitado para el frontend (`http://localhost:5500`).
+
+### Fase 3: Pruebas y Validación (`tests/`)
+
+- [ ] **Suite de Pruebas Automatizadas con `pytest`:**
+  - Pruebas unitarias para el cliente LLM, autenticación, seguridad y herramientas RAG.
+  - Pruebas de los endpoints de FastAPI.
+
+### Fase 4: Contenedorización y Despliegue (`Dockerfile` & `docker-compose.yml`)
+
+- [ ] **Empaquetado Completo en Docker:**
+  - Contenedor del backend (FastAPI + ChromaDB).
+  - Contenedor del frontend (servidor estático ligero).
+  - Orquestación con `docker compose up`.
