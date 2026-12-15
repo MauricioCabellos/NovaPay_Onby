@@ -14,14 +14,16 @@ Este documento detalla el orden secuencial de las etapas próximas para la evolu
   - Chat integrado con el contrato de la API (`/api/auth` y `/api/chat`).
   - Render seguro de respuestas y visualización de fuentes citadas.
   - Modo demo activo (`DEMO_MODE: true`) hasta que exista el backend.
-- [ ] **Etapa 4 (pendiente):** Cambiar `DEMO_MODE` a `false` cuando el backend FastAPI esté operativo y verificar la integración real end-to-end.
+- [x] **Etapa 4:** `DEMO_MODE` en `false` con el backend FastAPI operativo e integración real verificada end-to-end.
 
 ### Fase 2: Exposición de Servicios (Backend API)
 
-- [ ] **Creación del servidor FastAPI (`src/main.py`):**
+- [x] **Creación del servidor FastAPI (`src/main.py`):**
   - Endpoint `POST /api/auth` para validar el correo y devolver el perfil del colaborador.
   - Endpoint `POST /api/chat` para procesar preguntas con el agente, retornar respuesta + `fuentes` + `trace_id`.
   - Middleware CORS habilitado para el frontend (`http://localhost:5500`).
+  - Endpoint `GET /api/health` para verificación de disponibilidad.
+  - Manejo controlado de errores: toda respuesta mantiene el mismo formato (sin excepciones sin control).
 
 ### Fase 3: Pruebas y Validación (`tests/`)
 

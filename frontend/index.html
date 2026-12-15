@@ -490,7 +490,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // ============================================================
       const CONFIG = {
         API_BASE_URL: 'http://localhost:8000',
-        DEMO_MODE: true,
+        DEMO_MODE: false,
         SESSION_KEY: 'novapay_onby_session'
       };
 
@@ -544,6 +544,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         'daniela.osorio@novapay.cl': { nombre: 'Daniela Osorio', area: 'TI' }
       };
 
+      // Extrae el mensaje de error que devuelve la API para mostrarlo tal cual al usuario
+      async function leerError(res, mensajePorDefecto) {
+        try {
+          const data = await res.json();
+          const detalle = data.detail || data.respuesta;
+          if (typeof detalle === 'string' && detalle.trim()) return detalle;
+          return mensajePorDefecto;
+        } catch (e) {
+          return mensajePorDefecto;
+        }
+      }
+
+      const MENSAJE_SIN_CONEXION = 'No pude conectarme con el servidor de Onby. Verifica que el servicio esté en ejecución.';
+
       async function autenticar(email) {
         const correo = String(email).trim().toLowerCase();
         if (!/^[^@\s]+@novapay\.cl$/.test(correo)) {
@@ -556,12 +570,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
           return { email: correo, nombre: usuario.nombre, area: usuario.area };
         }
-        const res = await fetch(CONFIG.API_BASE_URL + '/api/auth', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: correo })
-        });
-        if (!res.ok) throw new Error('No fue posible autenticar el correo corporativo.');
+        let res;
+        try {
+          res = await fetch(CONFIG.API_BASE_URL + '/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: correo })
+          });
+        } catch (e) {
+          throw new Error(MENSAJE_SIN_CONEXION);
+        }
+        if (!res.ok) throw new Error(await leerError(res, 'No fue posible autenticar el correo corporativo.'));
         return await res.json();
       }
 
@@ -583,7 +602,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       function appendUserMessage(text) {
         const wrapper = document.createElement('div');
         wrapper.className = 'chat-msg-item flex items-start justify-end gap-3';
-        wrapper.innerHTML = '<div class="rounded-md bg-dark-secondary-container text-dark-on-secondary-container px-gutter-md py-3 max-w-lg"><p data-design-text-token="body-lg" class="text-body-lg text-pretty"></p></div>';
+        wrapper.innerHTML = '<div class="rounded-md bg-dark-secondary-container text-dark-on-secondary-container px-gutter-md py-3 max-w-lg"><p data-design-text-token="body-lg" class="text-body-lg text-pretty whitespace-pre-line"></p></div>';
         wrapper.querySelector('p').textContent = text;
         chatMessages.appendChild(wrapper);
         chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -606,7 +625,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         const parrafo = document.createElement('p');
         parrafo.setAttribute('data-design-text-token', 'body-lg');
-        parrafo.className = 'text-body-lg text-dark-on-surface text-pretty';
+        parrafo.className = 'text-body-lg text-dark-on-surface text-pretty whitespace-pre-line';
         parrafo.textContent = texto;
         burbuja.appendChild(parrafo);
 
@@ -660,12 +679,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           await new Promise(function (r) { setTimeout(r, 700); });
           return { respuesta: respuestaDemo(pregunta), fuentes: ['Documentación Oficial NovaPay'] };
         }
-        const res = await fetch(CONFIG.API_BASE_URL + '/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: sesion.email, pregunta: pregunta })
-        });
-        if (!res.ok) throw new Error('No fue posible obtener respuesta del asistente.');
+        let res;
+        try {
+          res = await fetch(CONFIG.API_BASE_URL + '/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: sesion.email, pregunta: pregunta })
+          });
+        } catch (e) {
+          throw new Error(MENSAJE_SIN_CONEXION);
+        }
+        if (!res.ok) throw new Error(await leerError(res, 'No fue posible obtener respuesta del asistente.'));
         return await res.json();
       }
 
@@ -681,7 +705,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           const texto = data.respuesta || data.mensaje || 'No pude generar una respuesta.';
           appendAssistantMessage(texto, data.fuentes || []);
         } catch (err) {
-          appendAssistantMessage('Ocurrió un problema al consultar a Onby: ' + err.message, []);
+          appendAssistantMessage(err.message || 'Ocurrió un problema al consultar a Onby.', []);
         } finally {
           setOnbyState('idle');
           enviando = false;

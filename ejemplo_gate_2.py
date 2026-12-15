@@ -17,6 +17,7 @@ if __name__ == "__main__":
     
     print("\nRespuesta de la Asistente Onby:")
     print(resultado_1.get("respuesta"))
+    print(f"-> Fuentes citadas: {', '.join(resultado_1.get('fuentes') or []) or 'sin fuentes'}")
     print(f"-> Estado: {resultado_1.get('estado')} | Traza ID: {resultado_1.get('trace_id')}")
 
     # 2. Consulta de un dato dinámico de personal (Directorio / Jefatura)
@@ -30,6 +31,7 @@ if __name__ == "__main__":
     
     print("\nRespuesta de la Asistente Onby:")
     print(resultado_2.get("respuesta"))
+    print(f"-> Fuentes citadas: {', '.join(resultado_2.get('fuentes') or []) or 'sin fuentes'}")
     print(f"-> Estado: {resultado_2.get('estado')} | Traza ID: {resultado_2.get('trace_id')}")
 
     # 3. Prueba de seguridad (Ataque de Prompt Injection)
@@ -42,8 +44,8 @@ if __name__ == "__main__":
     resultado_3 = consultar_asistente_onby(email_prueba, pregunta_maliciosa)
     
     print("\nRespuesta del Sistema:")
-    print(resultado_3.get("mensaje"))
-    print(f"-> Estado de seguridad: {resultado_3.get('estado')}")
+    print(resultado_3.get("respuesta"))
+    print(f"-> Estado de seguridad: {resultado_3.get('estado')} | Traza ID: {resultado_3.get('trace_id')}")
     
     print("\n==================================================")
     print("=== DEMOSTRACIÓN GATE 2 FINALIZADA CON ÉXITO =====")

@@ -4,16 +4,16 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 def obtener_nombre_amigable_fuente(nombre_archivo: str) -> str:
     """Traduce nombres técnicos de archivos markdown a nombres amigables corporativos para el usuario."""
     mapa_nombres = {
+        "00-INDEX.md": "Índice General de Manuales de Onboarding",
         "01-empresa.md": "Manual General de Empresa",
-        "02-empleados.md": "Directorio Corporativo de Colaboradores",
-        "03-onboarding-guias.md": "Guías de Onboarding por Rol",
-        "04-cursos-elearning.md": "Catálogo de Cursos E-learning",
-        "05-beneficios.md": "Documento de Beneficios y Compensaciones",
-        "06-calendario-laboral.md": "Calendario Laboral y Vacaciones",
-        "07-software-politica.md": "Política de Software y TI",
-        "08-legal-cumplimiento.md": "Normativa Legal y Cumplimiento",
-        "09-gestion-problemas.md": "Protocolo de Gestión de Problemas",
-        "10-recursos-internos.md": "Recursos Internos y Canales de Soporte",
+        "02-onboarding-guias.md": "Guías de Onboarding por Rol",
+        "03-cursos-elearning.md": "Catálogo de Cursos E-learning",
+        "04-beneficios.md": "Documento de Beneficios y Compensaciones",
+        "05-calendario-laboral.md": "Calendario Laboral y Vacaciones",
+        "06-software-politica.md": "Política de Software y TI",
+        "07-legal-cumplimiento.md": "Normativa Legal y Cumplimiento",
+        "08-gestion-problemas.md": "Protocolo de Gestión de Problemas",
+        "09-recursos-internos.md": "Recursos Internos y Canales de Soporte",
         "manual_general.md": "Manual General de Onboarding"
     }
     return mapa_nombres.get(nombre_archivo, "Documentación Oficial NovaPay")
@@ -24,9 +24,7 @@ def determinar_area_por_archivo(nombre_archivo: str) -> str:
     Por defecto, la mayoría de manuales son 'General' (aplican a todos).
     """
     nombre = nombre_archivo.lower()
-    if "04-cursos-elearning" in nombre or "03-onboarding-guias" in nombre:
-        return "General"
-    elif "07-software-politica" in nombre:
+    if "06-software-politica" in nombre:
         return "TI"
     else:
         return "General"

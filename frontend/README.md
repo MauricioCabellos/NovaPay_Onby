@@ -14,7 +14,19 @@ frontend/
 
 ## Cómo ejecutarlo
 
-No requiere instalación ni build. Basta con servir la carpeta:
+Requiere dos procesos: el **backend** (agente Onby) y el **frontend** (página web).
+
+### 1. Backend (API)
+
+```bash
+source venv/bin/activate
+python3 -m src.main
+```
+
+Queda disponible en `http://localhost:8000` (documentación interactiva en `/docs`).
+La primera ejecución indexa el corpus en ChromaDB y puede tardar unos minutos.
+
+### 2. Frontend
 
 ```bash
 python3 -m http.server 5500 --directory frontend
@@ -22,7 +34,7 @@ python3 -m http.server 5500 --directory frontend
 
 Luego abre: http://localhost:5500
 
-> También puedes abrir `frontend/index.html` directamente en el navegador.
+> También puedes abrir `frontend/index.html` directamente en el navegador, siempre que la API esté corriendo.
 
 ## Modo de operación
 
@@ -31,20 +43,20 @@ El archivo define un bloque `CONFIG` al inicio del script:
 ```js
 const CONFIG = {
   API_BASE_URL: 'http://localhost:8000',
-  DEMO_MODE: true,
+  DEMO_MODE: false,
   SESSION_KEY: 'novapay_onby_session'
 };
 ```
 
 | Modo | `DEMO_MODE` | Comportamiento |
 |---|---|---|
+| Integrado (actual) | `false` | Consume `POST /api/auth` y `POST /api/chat` del backend FastAPI. |
 | Demo | `true` | Respuestas simuladas locales. No necesita backend. |
-| Integrado | `false` | Consume `POST /api/auth` y `POST /api/chat` del backend FastAPI. |
 
 ## Autenticación simulada
 
 La interfaz pide un correo corporativo (`@novapay.cl`) antes de habilitar el chat.
-En modo demo están habilitados:
+El correo debe existir en el directorio (`data/colaboradores.json`). Para pruebas:
 
 - `mauricio.cabellos@novapay.cl` — Mauricio Cabellos (TI)
 - `valentina.munoz@novapay.cl` — Valentina Muñoz (Marketing)
@@ -60,11 +72,18 @@ La sesión se guarda en `localStorage` y puede cerrarse limpiando los datos del 
 { "email": "mauricio.cabellos@novapay.cl" }
 ```
 
-Respuesta:
+Respuesta `200`:
 
 ```json
-{ "email": "mauricio.cabellos@novapay.cl", "nombre": "Mauricio Cabellos", "area": "TI" }
+{
+  "email": "mauricio.cabellos@novapay.cl",
+  "nombre": "Mauricio Cabellos",
+  "area": "TI",
+  "cargo": "Developer Fullstack (Evaluación)"
+}
 ```
+
+Errores: `400` si el dominio no es `@novapay.cl`, `401` si el correo no está registrado.
 
 ### `POST /api/chat`
 
@@ -72,19 +91,31 @@ Respuesta:
 { "email": "mauricio.cabellos@novapay.cl", "pregunta": "¿Cuántos días de vacaciones tengo?" }
 ```
 
-Respuesta:
+Respuesta `200`:
 
 ```json
 {
   "estado": "exito",
+  "codigo": null,
   "respuesta": "Te corresponden 15 días hábiles...",
-  "fuentes": ["Documento de Beneficios y Compensaciones"],
-  "trace_id": "trace-abc123"
+  "fuentes": ["Calendario Laboral y Vacaciones"],
+  "trace_id": "trace-abc123",
+  "colaborador": "Mauricio Cabellos",
+  "area": "TI"
 }
 ```
+
+Estados posibles:
+
+| `estado` | HTTP | Significado |
+|---|---|---|
+| `exito` | 200 | Respuesta generada con fuentes citadas. |
+| `bloqueado` | 200 | Consulta detenida por los protocolos de seguridad. |
+| `rechazado` | 401 | El correo no está registrado (acceso denegado). |
+| `error` | 500 | Fallo técnico controlado; se informa `trace_id` para auditoría. |
 
 ## Notas
 
 - El HTML incluye Tailwind y Google Fonts vía CDN: requiere conexión a internet.
 - Las respuestas del backend se renderizan con `textContent` (sin `innerHTML`) para evitar XSS.
-- Las fuentes se muestran como chips bajo cada respuesta del asistente.
+- Las fuentes se muestran como chips bajo cada respuesta del asistente, con el nombre del documento corporativo (nunca el nombre técnico del archivo).
