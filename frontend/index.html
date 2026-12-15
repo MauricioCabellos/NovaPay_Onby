@@ -608,6 +608,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }
 
+      // Las fuentes se muestran como etiquetas, así que se quitan del cuerpo del texto
+      function quitarCitasDelTexto(texto) {
+        const limpio = String(texto || '')
+          .split('\n')
+          .filter(function (linea) { return !/^\s*fuentes?\s*:/i.test(linea); })
+          .join('\n')
+          .replace(/\s*fuentes?\s*:[^\n]*$/i, '')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+        return limpio || String(texto || '');
+      }
+
       function appendAssistantMessage(texto, fuentes) {
         const wrapper = document.createElement('div');
         wrapper.className = 'chat-msg-item flex items-start gap-3 max-w-2xl';
@@ -626,7 +638,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const parrafo = document.createElement('p');
         parrafo.setAttribute('data-design-text-token', 'body-lg');
         parrafo.className = 'text-body-lg text-dark-on-surface text-pretty whitespace-pre-line';
-        parrafo.textContent = texto;
+        parrafo.textContent = quitarCitasDelTexto(texto);
         burbuja.appendChild(parrafo);
 
         if (fuentes && fuentes.length) {

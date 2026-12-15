@@ -118,4 +118,4 @@ Estados posibles:
 
 - El HTML incluye Tailwind y Google Fonts vía CDN: requiere conexión a internet.
 - Las respuestas del backend se renderizan con `textContent` (sin `innerHTML`) para evitar XSS.
-- Las fuentes se muestran como chips bajo cada respuesta del asistente, con el nombre del documento corporativo (nunca el nombre técnico del archivo).
+- Las fuentes se muestran como chips bajo cada respuesta del asistente, con el nombre del documento corporativo (nunca el nombre técnico del archivo). Las líneas "Fuente: ..." que el agente incluye en el texto se eliminan al mostrarlo, para no duplicar la información.
