@@ -3,7 +3,9 @@ import json
 import logging
 from logging.handlers import RotatingFileHandler
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
+
+from src.seguridad import redactar_datos_sensibles
 
 # Configuración del directorio de logs
 LOGS_DIR = "logs"
@@ -16,7 +18,7 @@ class JsonFormatter(logging.Formatter):
     """Formateador personalizado para convertir registros de auditoría en JSON estructurado de una línea."""
     def format(self, record):
         payload = {
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "level": record.levelname,
             "evento": record.getMessage(),
         }
@@ -68,10 +70,11 @@ def registrar_evento_auditoria(
     }
 
     if pregunta:
-        extra_data["pregunta"] = pregunta
-    
+        extra_data["pregunta"] = redactar_datos_sensibles(pregunta)
+
     if detalles:
-        extra_data.update(detalles)
+        for clave, valor in detalles.items():
+            extra_data[clave] = redactar_datos_sensibles(valor) if isinstance(valor, str) else valor
 
     logger.info(evento, extra={"extra_data": extra_data})
     return trace_id

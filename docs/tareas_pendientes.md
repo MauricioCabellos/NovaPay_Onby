@@ -27,9 +27,12 @@ Este documento detalla el orden secuencial de las etapas próximas para la evolu
 
 ### Fase 3: Pruebas y Validación (`tests/`)
 
-- [ ] **Suite de Pruebas Automatizadas con `pytest`:**
-  - Pruebas unitarias para el cliente LLM, autenticación, seguridad y herramientas RAG.
-  - Pruebas de los endpoints de FastAPI.
+- [x] **Suite de Pruebas Automatizadas con `pytest`** (`python3 -m pytest`):
+  - 86 pruebas que no llaman al modelo real (usan dobles de prueba), por lo que son rápidas y no consumen cuota.
+  - Pruebas unitarias para autenticación, seguridad, procesamiento del corpus, herramientas RAG y auditoría.
+  - Pruebas del agente: citación de fuentes, uso de varias herramientas, bloqueo de inyección y fallos controlados.
+  - Pruebas de los endpoints de FastAPI: códigos de respuesta, CORS y manejo de excepciones.
+  - Archivo `tests/test_criterios_gate.py` con una prueba explícita por cada criterio no negociable del Gate.
 
 ### Fase 4: Contenedorización y Despliegue (`Dockerfile` & `docker-compose.yml`)
 

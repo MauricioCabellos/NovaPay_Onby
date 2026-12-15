@@ -126,3 +126,34 @@ def preparar_prompt_seguro(pregunta: str, documentos: list[str], colaborador: di
     )
 
     return PROMPT_SYSTEM, prompt_usuario, documentos_descartados
+
+
+# ==========================================
+# CAPA 4: PROTECCIÓN DE DATOS EN LOS REGISTROS DE AUDITORÍA
+# ==========================================
+# Los registros de auditoría nunca deben guardar datos personales sensibles en texto plano.
+# Antes de escribir cualquier texto del usuario, se enmascaran los datos detectables.
+PATRONES_DATOS_SENSIBLES = [
+    # RUT chileno con o sin puntos: 12.345.678-9 / 12345678-9
+    (re.compile(r"\b\d{1,2}\.?\d{3}\.?\d{3}\s?-\s?[\dkK]\b"), "[RUT_REDACTADO]"),
+    # Tarjetas de crédito/débito (13 a 16 dígitos, con o sin separadores)
+    (re.compile(r"\b(?:\d[ -]?){13,16}\b"), "[TARJETA_REDACTADA]"),
+    # Correos electrónicos
+    (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "[CORREO_REDACTADO]"),
+    # Teléfonos móviles chilenos: +56912345678 / 912345678 / 9 1234 5678
+    (re.compile(r"(?:\+?56\s?)?9(?:\s?\d{4}){2}\b"), "[TELEFONO_REDACTADO]"),
+]
+
+
+def redactar_datos_sensibles(texto: str) -> str:
+    """
+    Enmascara datos personales sensibles (RUT, tarjetas, correos y teléfonos)
+    para que nunca queden almacenados en texto plano en los logs de auditoría.
+    """
+    if texto is None:
+        return texto
+    resultado = str(texto)
+    for patron, reemplazo in PATRONES_DATOS_SENSIBLES:
+        resultado = patron.sub(reemplazo, resultado)
+    return resultado
+
