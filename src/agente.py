@@ -168,7 +168,7 @@ def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
 if __name__ == "__main__":
     print("Probando Agente Onby con Tool Binding...")
     res = consultar_asistente_onby(
-        email_colaborador="usuario.prueba@novapay.cl",
+        email_colaborador="mauricio.cabellos@novapay.cl",
         pregunta="¿Quién es el VP de Ingeniería y a quién reporta?"
     )
     print("\nRespuesta Final:", res.get("respuesta"))

@@ -6,7 +6,7 @@ if __name__ == "__main__":
     print("==================================================")
     
     # 1. Consulta estándar con el usuario de prueba (Área TI)
-    email_prueba = "usuario.prueba@novapay.cl"
+    email_prueba = "mauricio.cabellos@novapay.cl"
     pregunta_1 = "¿Cuántos días de vacaciones me corresponden al año y cuándo puedo solicitarlos?"
     
     print(f"\n[CASO 1: Consulta de Políticas y Vacaciones]")
