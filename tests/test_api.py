@@ -179,11 +179,21 @@ def test_permite_el_origen_del_frontend(cliente):
     assert respuesta.headers["access-control-allow-origin"] == "http://localhost:5500"
 
 
-def test_la_pagina_raiz_describe_el_servicio(cliente):
-    respuesta = cliente.get("/")
+def test_el_endpoint_raiz_de_la_api_describe_el_servicio(cliente):
+    respuesta = cliente.get("/api")
 
     assert respuesta.status_code == 200
     assert "/api/chat" in respuesta.json()["endpoints"]
+    assert "/api/chat/stream" in respuesta.json()["endpoints"]
+
+
+def test_la_pagina_principal_sirve_el_frontend(cliente):
+    respuesta = cliente.get("/")
+
+    assert respuesta.status_code == 200
+    assert respuesta.headers["content-type"].startswith("text/html")
+    assert "NovaPay" in respuesta.text
+    assert "Onby" in respuesta.text
 
 
 class AgenteFalsoStreaming:

@@ -1,0 +1,37 @@
+services:
+  onby:
+    build: .
+    image: novapay-onby:latest
+    container_name: novapay-onby
+    ports:
+      - "${API_PORT:-8000}:8000"
+    env_file:
+      # Copia .env.example a .env y coloca tu GEMINI_API_KEY antes de levantar el servicio
+      - path: .env
+        required: false
+    environment:
+      CHROMA_DB_DIR: /app/chroma_db
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+    volumes:
+      # La base vectorial se conserva entre reinicios (la primera vez se indexa sola)
+      - chroma_db:/app/chroma_db
+      # Los registros de auditoría quedan disponibles en el host con docker compose logs o en este volumen
+      - audit_logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status == 200 else 1)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # La primera vez el contenedor indexa el corpus (~5 min por la cuota del modelo de embeddings).
+      # Durante ese periodo el servicio aún no responde y no debe marcarse como no saludable.
+      start_period: 300s
+
+volumes:
+  chroma_db:
+  audit_logs:

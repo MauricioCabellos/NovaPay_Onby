@@ -15,10 +15,12 @@ import json
 import os
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.autenticacion import autenticar_colaborador
@@ -126,14 +128,14 @@ def normalizar_solicitud_chat(solicitud: SolicitudConsulta) -> tuple[str, str]:
 # ==========================================
 # Endpoints
 # ==========================================
-@app.get("/", tags=["Salud"])
+@app.get("/api", tags=["Salud"])
 def inicio():
-    """Página de bienvenida de la API (útil para comprobar que el servicio está arriba)."""
+    """Descripción de la API (útil para comprobar que el servicio está arriba)."""
     return {
         "servicio": "Onby — Asistente de Onboarding NovaPay",
         "estado": "operativo",
         "documentacion": "/docs",
-        "endpoints": ["/api/health", "/api/auth", "/api/chat"],
+        "endpoints": ["/api/health", "/api/auth", "/api/chat", "/api/chat/stream"],
     }
 
 
@@ -301,6 +303,16 @@ def conversar_stream(solicitud: SolicitudConsulta):
             "X-Accel-Buffering": "no",
         },
     )
+
+
+# ==========================================
+# Interfaz web (frontend estático)
+# ==========================================
+# Se sirve al final para no tapar las rutas /api y /docs. Así un solo contenedor
+# atiende la página y la API en el mismo origen (sin problemas de CORS).
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+if FRONTEND_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
 
 
 if __name__ == "__main__":

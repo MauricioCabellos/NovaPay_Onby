@@ -502,8 +502,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // DEMO_MODE = true  -> respuestas simuladas (sin backend)
       // DEMO_MODE = false -> consume /api/auth y /api/chat
       // ============================================================
+      // Si la página se sirve desde el mismo servidor que la API (Docker o http://localhost:8000),
+      // las llamadas van al mismo origen. Si se abre en el puerto 5500 (desarrollo) o como archivo,
+      // se usa la API local en el puerto 8000.
+      const API_MISMO_ORIGEN = /^https?:$/.test(window.location.protocol) && window.location.port !== '5500';
       const CONFIG = {
-        API_BASE_URL: 'http://localhost:8000',
+        API_BASE_URL: API_MISMO_ORIGEN ? window.location.origin : 'http://localhost:8000',
         DEMO_MODE: false,
         SESSION_KEY: 'novapay_onby_session'
       };

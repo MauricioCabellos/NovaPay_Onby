@@ -1,0 +1,33 @@
+# Entornos virtuales locales
+venv/
+.venv/
+env/
+
+# Secretos: nunca se hornean en la imagen (se pasan con docker compose / variables de entorno)
+.env
+credenciales.json
+
+# Control de versiones y archivos del sistema
+.git/
+.gitignore
+.DS_Store
+
+# Datos locales y cachés (la base vectorial se indexa dentro del contenedor)
+chroma_db/
+vectorstore_ejemplo/
+CARPETA_DB/
+logs/
+*.jsonl
+*.log
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Archivos que no se usan en tiempo de ejecución
+tests/
+pytest.ini
+docs/
+temp_landing/
+ejemplo_gate_2.py
+README.md
+frontend/README.md
