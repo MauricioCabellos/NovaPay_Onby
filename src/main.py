@@ -11,13 +11,14 @@ El diseño prioriza que ninguna excepción llegue sin control al cliente: todas 
 respuestas mantienen la misma forma (estado, respuesta, fuentes, trace_id).
 """
 
+import json
 import os
 import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from src.autenticacion import autenticar_colaborador
@@ -103,6 +104,23 @@ def es_correo_corporativo(email: str) -> bool:
         return False
     usuario, dominio = email.split("@")
     return bool(usuario) and dominio == DOMINIO_CORPORATIVO
+
+
+def normalizar_solicitud_chat(solicitud: SolicitudConsulta) -> tuple[str, str]:
+    """Valida la forma de la consulta y devuelve (email, pregunta) ya normalizados."""
+    email = normalizar_email(solicitud.email)
+    pregunta = (solicitud.pregunta or "").strip()
+
+    if not es_correo_corporativo(email):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Debes ingresar un correo corporativo terminado en @{DOMINIO_CORPORATIVO}.",
+        )
+
+    if not pregunta:
+        raise HTTPException(status_code=400, detail="La pregunta no puede estar vacía.")
+
+    return email, pregunta
 
 
 # ==========================================
@@ -194,17 +212,7 @@ def conversar(solicitud: SolicitudConsulta):
     Procesa una consulta del colaborador con el agente Onby.
     Nunca lanza excepciones sin control: siempre devuelve estado, respuesta, fuentes y trace_id.
     """
-    email = normalizar_email(solicitud.email)
-    pregunta = solicitud.pregunta.strip()
-
-    if not es_correo_corporativo(email):
-        raise HTTPException(
-            status_code=400,
-            detail=f"Debes ingresar un correo corporativo terminado en @{DOMINIO_CORPORATIVO}.",
-        )
-
-    if not pregunta:
-        raise HTTPException(status_code=400, detail="La pregunta no puede estar vacía.")
+    email, pregunta = normalizar_solicitud_chat(solicitud)
 
     try:
         agente = cargar_agente()
@@ -246,6 +254,53 @@ def conversar(solicitud: SolicitudConsulta):
     if estado == "error":
         return JSONResponse(status_code=500, content=cuerpo)
     return cuerpo
+
+
+@app.post("/api/chat/stream", tags=["Asistente"])
+def conversar_stream(solicitud: SolicitudConsulta):
+    """
+    Igual que /api/chat, pero entrega la respuesta por partes usando Server-Sent Events.
+    Formato de cada mensaje:  data: {"tipo": "chunk" | "fuentes" | "fin" | "error", ...}
+    """
+    email, pregunta = normalizar_solicitud_chat(solicitud)
+
+    def eventos():
+        try:
+            agente = cargar_agente()
+            for evento in agente.generar_respuesta_onby(email, pregunta):
+                yield f"data: {json.dumps(evento, ensure_ascii=False)}\n\n"
+        except Exception as error:
+            # Red de seguridad: incluso si falla la generación, el cliente recibe un cierre válido
+            trace_id = registrar_evento_auditoria(
+                email_usuario=email,
+                area_usuario="DESCONOCIDA",
+                evento="ERROR_NO_CONTROLADO",
+                pregunta=pregunta,
+                estado_seguridad="ERROR",
+                detalles={"error": str(error), "origen": "api_chat_stream"},
+            )
+            logger.exception("Error no controlado durante el streaming de la respuesta")
+            payload = {
+                "tipo": "error",
+                "resultado": {
+                    "estado": "error",
+                    "codigo": "ERROR_INTERNO",
+                    "trace_id": trace_id,
+                    "respuesta": "Ocurrió un problema técnico al procesar tu consulta. Por favor inténtalo nuevamente en unos segundos.",
+                    "fuentes": [],
+                },
+            }
+            yield f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(
+        eventos(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 if __name__ == "__main__":

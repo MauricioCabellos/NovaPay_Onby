@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="es" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NovaSpace — Onby · Asistente de Onboarding con IA</title>
+  <title>NovaPay — Onby · Asistente de Onboarding con IA</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -222,9 +222,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 54%, transparent 76%);
       mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 54%, transparent 76%);
     }
+    @keyframes onby-dot-pulse {
+      0%, 80%, 100% { opacity: 0.28; transform: translateY(0) scale(0.9); }
+      40% { opacity: 1; transform: translateY(-3px) scale(1); }
+    }
+    .onby-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: var(--md-sys-color-on-surface-variant, #cdd5e0);
+      animation: onby-dot-pulse 1.3s ease-in-out infinite;
+    }
     @media (prefers-reduced-motion: reduce) {
       .onby-float-anim, .onby-wave-anim { animation: none; }
+      .onby-dot { animation: none; opacity: 0.6; }
     }
+    .a11y-reduce-motion .onby-dot { animation: none; opacity: 0.6; }
   </style>
 </head>
 <body class="aurora-bg text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
@@ -620,7 +634,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return limpio || String(texto || '');
       }
 
-      function appendAssistantMessage(texto, fuentes) {
+      function scrollChat() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      // Crea la burbuja de Onby vacía y devuelve sus piezas para poder ir escribiendo en ella
+      function crearBurbujaAsistente() {
         const wrapper = document.createElement('div');
         wrapper.className = 'chat-msg-item flex items-start gap-3 max-w-2xl';
 
@@ -638,31 +657,63 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         const parrafo = document.createElement('p');
         parrafo.setAttribute('data-design-text-token', 'body-lg');
         parrafo.className = 'text-body-lg text-dark-on-surface text-pretty whitespace-pre-line';
-        parrafo.textContent = quitarCitasDelTexto(texto);
+
         burbuja.appendChild(parrafo);
+        wrapper.appendChild(avatar);
+        wrapper.appendChild(burbuja);
+        chatMessages.appendChild(wrapper);
 
-        if (fuentes && fuentes.length) {
-          const contenedor = document.createElement('div');
-          contenedor.className = 'flex flex-wrap gap-1.5 pt-1';
-          fuentes.forEach(function (f) {
-            const chip = document.createElement('span');
-            chip.className = 'inline-flex items-center gap-1 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/60 px-2.5 py-1 font-mono text-label-sm text-dark-on-surface-variant';
-            chip.textContent = 'Fuente: ' + f;
-            contenedor.appendChild(chip);
-          });
-          burbuja.appendChild(contenedor);
-        }
+        return { wrapper: wrapper, burbuja: burbuja, parrafo: parrafo };
+      }
 
+      function agregarFuentes(burbuja, fuentes) {
+        if (!fuentes || !fuentes.length) return;
+        const contenedor = document.createElement('div');
+        contenedor.className = 'flex flex-wrap gap-1.5 pt-1';
+        fuentes.forEach(function (f) {
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1 rounded-full bg-dark-surface-container-high border border-dark-outline-variant/60 px-2.5 py-1 font-mono text-label-sm text-dark-on-surface-variant';
+          chip.textContent = 'Fuente: ' + f;
+          contenedor.appendChild(chip);
+        });
+        burbuja.appendChild(contenedor);
+      }
+
+      function agregarSello(burbuja) {
         const sello = document.createElement('span');
         sello.setAttribute('data-design-text-token', 'label-sm');
         sello.className = 'font-mono text-label-sm text-dark-secondary';
         sello.textContent = 'Onby · Verificado en NovaSpace';
         burbuja.appendChild(sello);
+      }
 
-        wrapper.appendChild(avatar);
-        wrapper.appendChild(burbuja);
-        chatMessages.appendChild(wrapper);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
+      // Indicador de "Onby está escribiendo": tres puntos animados
+      function mostrarIndicadorEscritura() {
+        const piezas = crearBurbujaAsistente();
+        piezas.parrafo.classList.add('hidden');
+
+        const caja = document.createElement('div');
+        caja.className = 'flex items-center gap-1.5 py-1.5';
+        caja.setAttribute('role', 'status');
+        caja.setAttribute('aria-label', 'Onby está escribiendo');
+        for (let i = 0; i < 3; i++) {
+          const punto = document.createElement('span');
+          punto.className = 'onby-dot';
+          punto.style.animationDelay = (i * 0.16) + 's';
+          caja.appendChild(punto);
+        }
+        piezas.burbuja.appendChild(caja);
+
+        scrollChat();
+        return piezas.wrapper;
+      }
+
+      function appendAssistantMessage(texto, fuentes) {
+        const piezas = crearBurbujaAsistente();
+        piezas.parrafo.textContent = quitarCitasDelTexto(texto);
+        agregarFuentes(piezas.burbuja, fuentes);
+        agregarSello(piezas.burbuja);
+        scrollChat();
       }
 
       // ---------------- Respuestas demo (sin backend) ----------------
@@ -705,6 +756,110 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return await res.json();
       }
 
+      // Pide la respuesta en vivo (Server-Sent Events) y entrega cada evento a quien la muestre
+      async function consultarOnbyStreaming(pregunta, manejarEvento) {
+        let res;
+        try {
+          res = await fetch(CONFIG.API_BASE_URL + '/api/chat/stream', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: sesion.email, pregunta: pregunta })
+          });
+        } catch (e) {
+          throw new Error(MENSAJE_SIN_CONEXION);
+        }
+        if (!res.ok) throw new Error(await leerError(res, 'No fue posible obtener respuesta del asistente.'));
+        if (!res.body) throw new Error('Tu navegador no permite mostrar la respuesta mientras se escribe.');
+
+        const lector = res.body.getReader();
+        const decodificador = new TextDecoder('utf-8');
+        let pendiente = '';
+
+        while (true) {
+          const lectura = await lector.read();
+          if (lectura.done) break;
+          pendiente += decodificador.decode(lectura.value, { stream: true });
+
+          let corte;
+          while ((corte = pendiente.indexOf('\n\n')) !== -1) {
+            const bloque = pendiente.slice(0, corte);
+            pendiente = pendiente.slice(corte + 2);
+            const linea = bloque.split('\n').find(function (l) { return l.indexOf('data:') === 0; });
+            if (!linea) continue;
+            try {
+              manejarEvento(JSON.parse(linea.slice(5).trim()));
+            } catch (e) {
+              // Fragmento incompleto: se ignora y se espera el resto
+            }
+          }
+        }
+      }
+
+      // Muestra los tres puntos y va escribiendo la respuesta a medida que llega
+      async function responderConStreaming(pregunta) {
+        let indicador = mostrarIndicadorEscritura();
+        let piezas = null;
+        let texto = '';
+        let fuentes = [];
+        let terminada = false;
+
+        function quitarIndicador() {
+          if (indicador && indicador.parentNode) indicador.remove();
+          indicador = null;
+        }
+
+        function piezasVisibles() {
+          if (!piezas) {
+            quitarIndicador();
+            piezas = crearBurbujaAsistente();
+          }
+          return piezas;
+        }
+
+        function finalizar() {
+          if (terminada) return;
+          terminada = true;
+          const visibles = piezasVisibles();
+          const contenido = texto.trim() || 'No pude generar una respuesta. Intenta nuevamente.';
+          visibles.parrafo.textContent = quitarCitasDelTexto(contenido);
+          agregarFuentes(visibles.burbuja, fuentes);
+          agregarSello(visibles.burbuja);
+          scrollChat();
+        }
+
+        try {
+          await consultarOnbyStreaming(pregunta, function (evento) {
+            if (evento.tipo === 'fuentes') {
+              fuentes = evento.fuentes || [];
+            } else if (evento.tipo === 'chunk') {
+              texto += evento.texto || '';
+              piezasVisibles().parrafo.textContent = quitarCitasDelTexto(texto);
+              scrollChat();
+            } else if (evento.tipo === 'fin') {
+              const resultado = evento.resultado || {};
+              if (resultado.fuentes && resultado.fuentes.length) fuentes = resultado.fuentes;
+              if (!texto && resultado.respuesta) texto = resultado.respuesta;
+              finalizar();
+            } else if (evento.tipo === 'error') {
+              const resultado = evento.resultado || {};
+              terminada = true;
+              quitarIndicador();
+              if (piezas) {
+                piezas.wrapper.remove();
+                piezas = null;
+              }
+              appendAssistantMessage(resultado.respuesta || 'No pude completar la consulta.', []);
+            }
+          });
+
+          if (!terminada) finalizar();
+        } catch (err) {
+          quitarIndicador();
+          if (piezas) piezas.wrapper.remove();
+          throw err;
+        }
+      }
+
       async function sendMessage(text) {
         const trimmed = text.trim();
         if (!trimmed || enviando) return;
@@ -713,9 +868,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         chatInput.value = '';
         setOnbyState('thinking');
         try {
-          const data = await consultarOnby(trimmed);
-          const texto = data.respuesta || data.mensaje || 'No pude generar una respuesta.';
-          appendAssistantMessage(texto, data.fuentes || []);
+          if (CONFIG.DEMO_MODE) {
+            const indicador = mostrarIndicadorEscritura();
+            const data = await consultarOnby(trimmed);
+            indicador.remove();
+            const texto = data.respuesta || data.mensaje || 'No pude generar una respuesta.';
+            appendAssistantMessage(texto, data.fuentes || []);
+          } else {
+            await responderConStreaming(trimmed);
+          }
         } catch (err) {
           appendAssistantMessage(err.message || 'Ocurrió un problema al consultar a Onby.', []);
         } finally {

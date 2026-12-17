@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -182,3 +184,80 @@ def test_la_pagina_raiz_describe_el_servicio(cliente):
 
     assert respuesta.status_code == 200
     assert "/api/chat" in respuesta.json()["endpoints"]
+
+
+class AgenteFalsoStreaming:
+    """Agente falso que entrega la respuesta por partes, como el real."""
+
+    def __init__(self, excepcion=None):
+        self.excepcion = excepcion
+
+    def generar_respuesta_onby(self, email, pregunta):
+        if self.excepcion:
+            raise self.excepcion
+        yield {"tipo": "fuentes", "fuentes": ["Calendario Laboral y Vacaciones"]}
+        yield {"tipo": "chunk", "texto": "Te corresponden "}
+        yield {"tipo": "chunk", "texto": "15 días hábiles."}
+        yield {"tipo": "fin", "resultado": {
+            "estado": "exito",
+            "codigo": None,
+            "trace_id": "trace-stream0001",
+            "colaborador": "Mauricio Cabellos",
+            "area": "TI",
+            "respuesta": "Te corresponden 15 días hábiles.",
+            "fuentes": ["Calendario Laboral y Vacaciones"],
+        }}
+
+
+def test_chat_stream_entrega_eventos_sse(cliente, monkeypatch):
+    monkeypatch.setattr(main, "_agente", AgenteFalsoStreaming())
+
+    respuesta = cliente.post(
+        "/api/chat/stream",
+        json={"email": CORREO, "pregunta": "¿Cuántos días de vacaciones tengo?"},
+    )
+
+    assert respuesta.status_code == 200
+    assert respuesta.headers["content-type"].startswith("text/event-stream")
+
+    eventos = [
+        json.loads(linea[len("data: "):])
+        for linea in respuesta.text.splitlines()
+        if linea.startswith("data: ")
+    ]
+    tipos = [evento["tipo"] for evento in eventos]
+
+    assert tipos == ["fuentes", "chunk", "chunk", "fin"]
+    assert "".join(e["texto"] for e in eventos if e["tipo"] == "chunk") == "Te corresponden 15 días hábiles."
+    assert eventos[-1]["resultado"]["fuentes"] == ["Calendario Laboral y Vacaciones"]
+
+
+def test_chat_stream_valida_el_correo_antes_de_abrir_el_flujo(cliente, monkeypatch):
+    monkeypatch.setattr(main, "_agente", AgenteFalsoStreaming())
+
+    respuesta = cliente.post(
+        "/api/chat/stream",
+        json={"email": "mauricio@gmail.com", "pregunta": "Hola"},
+    )
+
+    assert respuesta.status_code == 400
+
+
+def test_chat_stream_nunca_se_corta_por_una_excepcion(cliente, monkeypatch, eventos_auditoria):
+    monkeypatch.setattr(main, "_agente", AgenteFalsoStreaming(excepcion=RuntimeError("fallo en vivo")))
+
+    respuesta = cliente.post(
+        "/api/chat/stream",
+        json={"email": CORREO, "pregunta": "Hola"},
+    )
+
+    eventos = [
+        json.loads(linea[len("data: "):])
+        for linea in respuesta.text.splitlines()
+        if linea.startswith("data: ")
+    ]
+
+    assert eventos[-1]["tipo"] == "error"
+    assert eventos[-1]["resultado"]["trace_id"].startswith("trace-")
+    assert "fallo en vivo" not in eventos[-1]["resultado"]["respuesta"]
+    assert any(e["evento"] == "ERROR_NO_CONTROLADO" for e in eventos_auditoria())

@@ -63,17 +63,11 @@ def extraer_fuentes(texto_herramienta: str, herramienta: str) -> list[str]:
     return fuentes
 
 
-def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
+def _preparar_consulta(email_colaborador: str, pregunta: str):
     """
-    Orquestador principal del asistente Onby utilizando Tool Binding directo con Gemini.
-    Flujo:
-    1. Autenticación y obtención de perfil del colaborador.
-    2. Validación de seguridad contra Prompt Injection.
-    3. Invocación al LLM con herramientas habilitadas.
-    4. Ejecución manual de la herramienta solicitada por el LLM (si aplica) y segunda vuelta.
-    5. Auditoría y logging de la interacción.
+    Valida la identidad del colaborador y la seguridad de la consulta.
+    Retorna (contexto, None) si la consulta puede procesarse, o (None, resultado) si debe detenerse.
     """
-    # 1. Autenticación
     try:
         colaborador = validar_acceso(email_colaborador)
     except ValueError as e:
@@ -85,7 +79,7 @@ def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
             estado_seguridad="RECHAZADO_AUTENTICACION",
             detalles={"error": str(e)}
         )
-        return {
+        return None, {
             "estado": "rechazado",
             "codigo": "ACCESO_DENEGADO",
             "trace_id": trace_id,
@@ -97,9 +91,9 @@ def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
     nombre = colaborador.get("nombre", "Colaborador")
     fecha_ingreso = colaborador.get("fecha_ingreso")
 
-    # 2. Validación de Seguridad
+    # Validación de seguridad contra manipulación de instrucciones
     try:
-        system_instruction, prompt_usuario, descartados = preparar_prompt_seguro(
+        system_instruction, _, _ = preparar_prompt_seguro(
             pregunta=pregunta,
             documentos=[],
             colaborador=colaborador
@@ -113,7 +107,7 @@ def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
             estado_seguridad="BLOQUEADO_SEGURIDAD",
             detalles={"motivo": str(e)}
         )
-        return {
+        return None, {
             "estado": "bloqueado",
             "codigo": "BLOQUEADO_SEGURIDAD",
             "trace_id": trace_id,
@@ -123,12 +117,38 @@ def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
             "fuentes": []
         }
 
-    # 3. Invocación al LLM con herramientas (bucle acotado de ejecución)
+    return {
+        "colaborador": colaborador,
+        "nombre": nombre,
+        "area": area,
+        "fecha_ingreso": fecha_ingreso,
+        "system_instruction": system_instruction
+    }, None
+
+
+def generar_respuesta_onby(email_colaborador: str, pregunta: str):
+    """
+    Genera la respuesta de Onby por partes, para mostrarla mientras se escribe.
+    Eventos emitidos:
+      {"tipo": "fuentes", "fuentes": [...]}  -> documentos que respaldan la respuesta
+      {"tipo": "chunk", "texto": "..."}      -> fragmento de texto para la burbuja del chat
+      {"tipo": "fin", "resultado": {...}}    -> resultado final con su trace_id
+      {"tipo": "error", "resultado": {...}}  -> la consulta no pudo completarse
+    """
+    contexto, error = _preparar_consulta(email_colaborador, pregunta)
+    if error:
+        yield {"tipo": "error", "resultado": error}
+        return
+
+    nombre = contexto["nombre"]
+    area = contexto["area"]
+    fecha_ingreso = contexto["fecha_ingreso"]
+
     try:
         # Creamos un mapa de nombre de herramienta -> función para ejecución directa
         mapa_herramientas = {t.name: t for t in herramientas}
 
-        # Mensaje con system instruction y regla estricta de citación
+        # Instrucciones de citación y formato que acompañan al prompt de seguridad
         instruccion_citacion = (
             "\nREGLA ESTRICTA DE CITACIÓN: Al final de tu respuesta, DEBES incluir obligatoriamente "
             "la fuente de donde obtuviste la información, usando exactamente el nombre oficial que "
@@ -144,18 +164,38 @@ def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
             + (f", Fecha de ingreso={fecha_ingreso}" if fecha_ingreso else "")
         )
         mensajes = [
-            ("system", system_instruction + contexto_usuario + instruccion_citacion + instruccion_formato),
+            ("system", contexto["system_instruction"] + contexto_usuario + instruccion_citacion + instruccion_formato),
             ("human", pregunta)
         ]
 
         fuentes_detectadas = []
-        respuesta_ia = modelo_con_herramientas.invoke(mensajes)
+        fuentes_enviadas = []
+        texto_acumulado = []
         iteraciones = 0
         llamadas_ejecutadas = 0
 
-        # El modelo puede necesitar más de una herramienta para una misma pregunta,
-        # por eso repetimos el ciclo mientras las solicite (con un máximo de seguridad).
-        while respuesta_ia.tool_calls and iteraciones < MAX_ITERACIONES_HERRAMIENTAS:
+        while True:
+            # Avisamos las fuentes apenas las conocemos, antes de empezar a escribir
+            if fuentes_detectadas and fuentes_detectadas != fuentes_enviadas:
+                fuentes_enviadas = list(fuentes_detectadas)
+                yield {"tipo": "fuentes", "fuentes": fuentes_enviadas}
+
+            respuesta_ia = None
+            for fragmento in modelo_con_herramientas.stream(mensajes):
+                respuesta_ia = fragmento if respuesta_ia is None else respuesta_ia + fragmento
+                texto_fragmento = getattr(fragmento, "text", "") or ""
+                if texto_fragmento:
+                    texto_acumulado.append(texto_fragmento)
+                    yield {"tipo": "chunk", "texto": texto_fragmento}
+
+            # Si el modelo no pidió herramientas (o ya agotamos el máximo), la respuesta está completa
+            if (
+                respuesta_ia is None
+                or not respuesta_ia.tool_calls
+                or iteraciones >= MAX_ITERACIONES_HERRAMIENTAS
+            ):
+                break
+
             iteraciones += 1
             mensajes.append(respuesta_ia)
 
@@ -191,23 +231,38 @@ def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
 
                 mensajes.append(ToolMessage(content=str(resultado_tool), tool_call_id=llamada["id"]))
 
-            # Forzamos una instrucción de apoyo para garantizar que incluya la fuente devuelta por la herramienta
+            # Instrucción de apoyo para asegurar que la respuesta final incluya la fuente
             mensajes.append(("human", "Por favor redacta la respuesta final basada en el resultado de la herramienta anterior, asegurándote de incluir explícitamente la fuente o documento de referencia utilizado."))
 
-            respuesta_ia = modelo_con_herramientas.invoke(mensajes)
-
-        respuesta_texto = respuesta_ia.content
-        if isinstance(respuesta_texto, list):
-            respuesta_texto = " ".join(
-                bloque.get("text", "") if isinstance(bloque, dict) else str(bloque)
-                for bloque in respuesta_texto
-            )
-        if not str(respuesta_texto).strip():
+        respuesta_texto = "".join(texto_acumulado).strip()
+        if not respuesta_texto:
             respuesta_texto = (
                 "No pude completar la respuesta con la información disponible en la documentación oficial. "
                 "¿Puedes reformular tu consulta con un poco más de detalle?"
             )
-        fuentes = fuentes_detectadas
+
+        trace_id = registrar_evento_auditoria(
+            email_usuario=email_colaborador,
+            area_usuario=area,
+            evento="CONSULTA_EXITOSA",
+            pregunta=pregunta,
+            estado_seguridad="APROBADO",
+            detalles={
+                "tipo_ejecucion": "Gemini Tool Binding Directo (streaming)",
+                "herramientas_ejecutadas": llamadas_ejecutadas,
+                "fuentes": fuentes_detectadas
+            }
+        )
+
+        yield {"tipo": "fin", "resultado": {
+            "estado": "exito",
+            "codigo": None,
+            "trace_id": trace_id,
+            "colaborador": nombre,
+            "area": area,
+            "respuesta": respuesta_texto,
+            "fuentes": fuentes_detectadas
+        }}
 
     except Exception as e:
         trace_id = registrar_evento_auditoria(
@@ -218,7 +273,7 @@ def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
             estado_seguridad="ERROR",
             detalles={"error": str(e)}
         )
-        return {
+        yield {"tipo": "error", "resultado": {
             "estado": "error",
             "codigo": "ERROR_INTERNO",
             "trace_id": trace_id,
@@ -226,27 +281,37 @@ def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
             "area": area,
             "respuesta": "Ocurrió un problema técnico al procesar tu consulta. Por favor inténtalo nuevamente en unos segundos.",
             "fuentes": []
+        }}
+
+
+def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
+    """
+    Versión sin streaming: consume los eventos generados y devuelve el resultado completo.
+    Mantiene el mismo contrato que usan la API y los ejemplos del proyecto.
+    """
+    resultado = None
+    for evento in generar_respuesta_onby(email_colaborador, pregunta):
+        if evento["tipo"] in ("fin", "error"):
+            resultado = evento["resultado"]
+
+    if resultado is None:
+        trace_id = registrar_evento_auditoria(
+            email_usuario=email_colaborador,
+            area_usuario="DESCONOCIDA",
+            evento="ERROR_AGENTE",
+            pregunta=pregunta,
+            estado_seguridad="ERROR",
+            detalles={"error": "La consulta terminó sin entregar resultado"}
+        )
+        return {
+            "estado": "error",
+            "codigo": "ERROR_INTERNO",
+            "trace_id": trace_id,
+            "respuesta": "Ocurrió un problema técnico al procesar tu consulta. Por favor inténtalo nuevamente en unos segundos.",
+            "fuentes": []
         }
 
-    # 4. Auditoría Exitosa
-    trace_id = registrar_evento_auditoria(
-        email_usuario=email_colaborador,
-        area_usuario=area,
-        evento="CONSULTA_EXITOSA",
-        pregunta=pregunta,
-        estado_seguridad="APROBADO",
-        detalles={"tipo_ejecucion": "Gemini Tool Binding Directo", "herramientas_ejecutadas": llamadas_ejecutadas, "fuentes": fuentes}
-    )
-
-    return {
-        "estado": "exito",
-        "codigo": None,
-        "trace_id": trace_id,
-        "colaborador": nombre,
-        "area": area,
-        "respuesta": respuesta_texto,
-        "fuentes": fuentes
-    }
+    return resultado
 
 if __name__ == "__main__":
     print("Probando Agente Onby con Tool Binding...")

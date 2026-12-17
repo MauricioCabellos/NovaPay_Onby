@@ -50,7 +50,7 @@ const CONFIG = {
 
 | Modo | `DEMO_MODE` | Comportamiento |
 |---|---|---|
-| Integrado (actual) | `false` | Consume `POST /api/auth` y `POST /api/chat` del backend FastAPI. |
+| Integrado (actual) | `false` | Consume `POST /api/auth` y `POST /api/chat/stream` del backend FastAPI. |
 | Demo | `true` | Respuestas simuladas locales. No necesita backend. |
 
 ## Autenticación simulada
@@ -113,6 +113,19 @@ Estados posibles:
 | `bloqueado` | 200 | Consulta detenida por los protocolos de seguridad. |
 | `rechazado` | 401 | El correo no está registrado (acceso denegado). |
 | `error` | 500 | Fallo técnico controlado; se informa `trace_id` para auditoría. |
+
+### `POST /api/chat/stream`
+
+La interfaz usa esta variante de `/api/chat` para mostrar la respuesta mientras se escribe (Server-Sent Events). Recibe el mismo cuerpo y valida igual (`400` si el correo no es corporativo o la pregunta está vacía). Devuelve `text/event-stream` con eventos `data: {...}`:
+
+| `tipo` | Contenido | Uso en la interfaz |
+|---|---|---|
+| `fuentes` | `{ "fuentes": ["Documento", ...] }` | Documentos detectados; se guardan para los chips. |
+| `chunk` | `{ "texto": "..." }` | Fragmento que se agrega a la burbuja de Onby. |
+| `fin` | `{ "resultado": { ... } }` | Resultado final (mismo contrato que `/api/chat`). |
+| `error` | `{ "resultado": { ... } }` | Consulta bloqueada, rechazada o con fallo técnico. |
+
+Mientras espera el primer fragmento, la interfaz muestra tres puntos animados. `/api/chat` sigue disponible y devuelve la respuesta completa de una sola vez.
 
 ## Notas
 

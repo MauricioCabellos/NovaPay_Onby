@@ -22,15 +22,16 @@ class ModeloConHerramienta:
         self.respuestas = respuestas
         self.llamadas = 0
 
-    def invoke(self, mensajes):
+    def stream(self, mensajes):
         indice = min(self.llamadas, len(self.respuestas) - 1)
         self.llamadas += 1
-        return self.respuestas[indice]
+        yield self.respuestas[indice]
 
 
 class ModeloQueFalla:
-    def invoke(self, mensajes):
+    def stream(self, mensajes):
         raise RuntimeError("El proveedor del modelo no responde")
+        yield  # pragma: no cover - nunca se alcanza
 
 
 class RetrieverFalso:
