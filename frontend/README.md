@@ -6,10 +6,11 @@ Interfaz web del asistente de onboarding **Onby** para NovaPay, construida a par
 
 ```text
 frontend/
-├── index.html            # Landing + chat de Onby (Tailwind CDN, un solo archivo)
+├── index.html              # Landing + chat de Onby (Tailwind CDN)
 └── assets/
-    ├── np_logo.svg       # Logo NovaPay del navbar
-    └── onby_perfil.png   # Foto de perfil de Onby (avatar del chat)
+    ├── np_logo.svg         # Logo NovaPay del navbar
+    ├── onby_flotante.png   # Personaje 3D de Onby que flota en la portada (1024x1024)
+    └── onby_perfil.png     # Foto de perfil de Onby (avatar del chat)
 ```
 
 ## Cómo ejecutarlo
