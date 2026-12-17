@@ -21,7 +21,7 @@ Imprescindible: RF-01, RF-02, RF-03, RNF-01, RNF-02
 Deseable: Implementación de memoria de contexto entre interacciones conversacionales sucesivas.
 Fuera de alcance original: conexión en tiempo real con sistemas ERP o de planillas reales de la empresa (se utilizan datos y corpus simulados). La interfaz gráfica web, inicialmente fuera de alcance, se incorporó como valor agregado con el diseño entregado (`frontend/index.html`), autenticación simulada por correo corporativo y visualización de fuentes.
 
-## 3. Arquitectura de la solución (actualizada a la entrega final)
+## 3. Arquitectura de la solución
 
 El diagrama vigente y el flujo de una consulta están en [`docs/arquitectura.md`](./arquitectura.md).
 - **Modelo:** gemini-3.5-flash-lite (seleccionado por su estabilidad, balance de latencia y costo controlado).

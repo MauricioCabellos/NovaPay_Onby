@@ -10,7 +10,6 @@ def obtener_embeddings():
     """Retorna la instancia de embeddings usando el nombre de modelo correcto para la nueva SDK de Google."""
     if not GEMINI_API_KEY:
         raise ValueError("La API Key de Gemini no está configurada para los embeddings.")
-    # En la SDK moderna de Google GenAI, el modelo estándar de embeddings es 'text-embedding-004' (sin el prefijo 'models/')
     return GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", google_api_key=GEMINI_API_KEY)
 
 def inicializar_vectorstore(persist_directory: str = CHROMA_DB_DIR) -> Chroma:

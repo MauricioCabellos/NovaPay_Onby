@@ -1,17 +1,11 @@
 """
-Comandos de indexación y búsqueda del corpus RAG de Onby (Requisito R6).
-
-Uso (desde la raíz del repositorio, con el entorno virtual activo):
+Comandos para indexar el corpus y probar búsquedas.
 
     python3 -m src.rag_indexer indexar
-        Indexa el corpus de data/corpus_onboarding/ solo si la base vectorial está vacía.
-        Re-ejecutarlo no duplica fragmentos: avisa cuántos chunks existentes hay y termina.
-
     python3 -m src.rag_indexer indexar --forzar
-        Elimina el índice actual y lo reconstruye desde cero (útil tras actualizar manuales).
-
     python3 -m src.rag_indexer buscar "¿Cuántos días de vacaciones tengo?" --area TI --k 3
-        Ejecuta una búsqueda de prueba y muestra los fragmentos recuperados con su fuente.
+
+Si el índice ya existe, "indexar" no hace nada para no duplicar fragmentos.
 """
 
 import argparse
@@ -21,7 +15,6 @@ from src import vectorstore
 
 
 def indexar(forzar: bool = False):
-    """Indexa el corpus de forma idempotente. Con forzar=True reconstruye el índice."""
     if forzar:
         try:
             vs = vectorstore.inicializar_vectorstore()
@@ -39,7 +32,6 @@ def indexar(forzar: bool = False):
 
 
 def buscar(consulta: str, area: str = "General", k: int = 3) -> list:
-    """Realiza una búsqueda semántica de prueba y muestra los chunks recuperados."""
     retriever = vectorstore.obtener_retriever_con_filtro(area_colaborador=area, k=k)
     documentos = retriever.invoke(consulta)
 

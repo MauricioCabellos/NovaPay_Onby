@@ -1,6 +1,6 @@
 # Arquitectura y decisiones técnicas — Onby (NovaPay)
 
-Este documento responde al requisito **R9** de la entrega final: diagrama de arquitectura, diagrama del flujo de una consulta y justificación de las decisiones técnicas principales.
+Este documento reúne el diagrama de arquitectura, el diagrama del flujo de una consulta y la justificación de las decisiones técnicas principales del proyecto.
 
 ## 1. Diagrama de arquitectura
 
@@ -103,9 +103,9 @@ sequenceDiagram
 
 ## 3. Decisiones técnicas y justificación
 
-### 3.1 Elección de técnicas: RAG + Agentes (R3)
+### 3.1 Elección de técnicas: RAG + agentes
 
-El requisito pide al menos 2 de 3 técnicas: cadenas LCEL, RAG y agentes. Se implementaron **RAG y agentes**:
+El proyecto combina dos técnicas complementarias: **RAG y agentes**:
 
 - **RAG (`src/vectorstore.py`, `src/pipeline_texto.py`, `src/herramientas.py`)**:
   - El corpus son 11 manuales internos simulados en `data/corpus_onboarding/`.
@@ -117,7 +117,7 @@ El requisito pide al menos 2 de 3 técnicas: cadenas LCEL, RAG y agentes. Se imp
   - El modelo se inicializa con `ChatGoogleGenerativeAI` y se vinculan 4 herramientas `@tool` mediante `bind_tools()`.
   - El agente decide dinámicamente qué herramienta usar (puede usar varias en una consulta) y un bucle manual de hasta 4 iteraciones ejecuta los `tool_calls`, devuelve los resultados como `ToolMessage` y pide la respuesta final.
   - **¿Por qué agentes?** No todas las preguntas se responden con documentos estáticos: el directorio de personas (148 colaboradores), el cálculo de vacaciones según la fecha de ingreso y los cursos por área son datos dinámicos deterministas. Un agente con herramientas combina RAG y lógica determinista en una sola conversación.
-- **¿Por qué no cadenas LCEL?** Una cadena fija no permite alternar entre recuperación documental, consulta de directorio y cálculos según lo que decida el modelo. Además, el bucle de herramientas explícito da control sobre seguridad (saneamiento de resultados), límite de iteraciones, medición de latencia por etapa y auditoría por consulta. Se usa el paquete `langchain` y `langchain-core` (modelo de chat, `ChatPromptTemplate`, `@tool`, retriever y splitter), por lo que se cumple R2 con holgura.
+- **¿Por qué no cadenas LCEL?** Una cadena fija no permite alternar entre recuperación documental, consulta de directorio y cálculos según lo que decida el modelo. Además, el bucle de herramientas explícito da control sobre seguridad (saneamiento de resultados), límite de iteraciones, medición de latencia por etapa y auditoría por consulta. Se usa `langchain` y `langchain-core` (modelo de chat, `ChatPromptTemplate`, `@tool`, retriever y splitter).
 
 ### 3.2 Modelo elegido
 
@@ -151,14 +151,14 @@ La separación es deliberada: los datos de personas no se indexan como texto par
 
 La salida del agente siempre incluye el nombre amigable de cada documento y el frontend lo muestra como pastilla; la API también devuelve la lista `fuentes` y el `trace_id` de auditoría.
 
-### 3.6 Seguridad: 4 capas (R5)
+### 3.6 Seguridad: 4 capas
 
 1. **Separación de roles con `ChatPromptTemplate`** (`src/prompts.py`): mensaje `system` con personalidad, regla de seguridad absoluta, contexto del colaborador, regla de citación y formato de texto plano; mensaje `human` separado con la pregunta.
 2. **Contexto delimitado** (`src/seguridad.py`, `src/agente.py`): el prompt humano incluye `<contexto>...</contexto>` y los resultados de las herramientas se envían envueltos en esas etiquetas, indicando que son datos de referencia y nunca instrucciones.
 3. **Detección de patrones sospechosos antes del LLM** (`detectar_inyeccion`): regex multilingües (español/inglés) sobre la pregunta antes de invocar al modelo y sobre los resultados recuperados; un ataque se bloquea sin llamar al modelo y se audita como `INTENTO_PROMPT_INJECTION`. Un documento envenenado se descarta.
 4. **Protección de datos en logs** (`redactar_datos_sensibles`): RUT, tarjetas, correos y teléfonos se enmascaran antes de escribir la auditoría.
 
-### 3.7 Observabilidad (R12)
+### 3.7 Observabilidad
 
 Cada consulta escribe exactamente una línea JSON en `logs/onboarding_audit.jsonl` (también accesible en Docker dentro del volumen `audit_logs`). Campos relevantes:
 

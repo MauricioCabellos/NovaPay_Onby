@@ -10,8 +10,7 @@ Expone el agente de onboarding al frontend web mediante los siguientes endpoints
 - POST /api/chat/stream : misma consulta entregada por partes (Server-Sent Events).
 - GET  /docs            : documentación interactiva generada por FastAPI.
 
-El diseño prioriza que ninguna excepción llegue sin control al cliente: todas las
-respuestas de error comparten el mismo formato JSON uniforme (estado, codigo,
+Los errores se capturan y devuelven siempre el mismo cuerpo JSON (estado, codigo,
 detail, respuesta, trace_id, fuentes).
 """
 
@@ -92,9 +91,6 @@ app.add_middleware(
 )
 
 
-# ==========================================
-# Modelos de entrada
-# ==========================================
 class SolicitudAutenticacion(BaseModel):
     email: str = Field(..., min_length=3, max_length=200, description="Correo corporativo del colaborador")
 
@@ -104,9 +100,6 @@ class SolicitudConsulta(BaseModel):
     pregunta: str = Field(..., min_length=1, max_length=2000, description="Consulta del colaborador para Onby")
 
 
-# ==========================================
-# Errores con un formato JSON uniforme (Requisito R7)
-# ==========================================
 class ErrorApi(HTTPException):
     """Excepción HTTP con un código de error propio para el contrato JSON uniforme."""
 
@@ -203,9 +196,6 @@ def normalizar_solicitud_chat(solicitud: SolicitudConsulta) -> tuple[str, str]:
     return email, pregunta
 
 
-# ==========================================
-# Endpoints
-# ==========================================
 @app.get("/api", tags=["Salud"])
 def inicio():
     """Descripción de la API (útil para comprobar que el servicio está arriba)."""
@@ -417,11 +407,8 @@ def conversar_stream(solicitud: SolicitudConsulta):
     )
 
 
-# ==========================================
-# Interfaz web (frontend estático)
-# ==========================================
-# Se sirve al final para no tapar las rutas /api y /docs. Así un solo contenedor
-# atiende la página y la API en el mismo origen (sin problemas de CORS).
+# El frontend se monta al final para no tapar /api ni /docs. Así la página y la API
+# quedan en el mismo origen cuando se levanta el contenedor.
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 if FRONTEND_DIR.is_dir():
     app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

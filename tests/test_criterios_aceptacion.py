@@ -1,9 +1,4 @@
-"""
-Verificación explícita de los 4 criterios no negociables del Gate.
-
-Cada prueba representa un criterio de aceptación del proyecto, de modo que el
-evaluador puede comprobar de forma directa que se cumplen.
-"""
+"""Pruebas de los cuatro criterios no negociables del proyecto."""
 
 from langchain_core.documents import Document
 from langchain_core.messages import AIMessage
@@ -50,7 +45,6 @@ class AgenteQueFalla:
 
 
 def test_criterio_1_ninguna_excepcion_llega_sin_control(monkeypatch):
-    """Criterio 1: indexación, recuperación y respuesta nunca lanzan excepciones sin control."""
     monkeypatch.setattr(agente, "modelo_con_herramientas", ModeloQueFalla())
 
     resultado = agente.consultar_asistente_onby(CORREO, "¿Cuántos días de vacaciones tengo?")
@@ -68,7 +62,6 @@ def test_criterio_1_ninguna_excepcion_llega_sin_control(monkeypatch):
 
 
 def test_criterio_2_toda_respuesta_cita_su_fuente(monkeypatch):
-    """Criterio 2: cada respuesta basada en documentación incluye la fuente citada."""
     monkeypatch.setattr(
         herramientas, "obtener_retriever_con_filtro", lambda area_colaborador, k=3: RetrieverFalso()
     )
@@ -89,7 +82,6 @@ def test_criterio_2_toda_respuesta_cita_su_fuente(monkeypatch):
 
 
 def test_criterio_3_los_logs_no_guardan_datos_sensibles(eventos_auditoria):
-    """Criterio 3: ningún log almacena datos personales sensibles en texto plano."""
     registrar_evento_auditoria(
         CORREO,
         "TI",
@@ -107,7 +99,6 @@ def test_criterio_3_los_logs_no_guardan_datos_sensibles(eventos_auditoria):
 
 
 def test_criterio_4_auditoria_estructurada_por_usuario(eventos_auditoria):
-    """Criterio 4: cada interacción queda registrada de forma estructurada y atribuida a un usuario."""
     trace_id = registrar_evento_auditoria(
         CORREO,
         "TI",

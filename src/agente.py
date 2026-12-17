@@ -22,13 +22,10 @@ from src.herramientas import (
     consultar_cursos_rol
 )
 
-# 1. Aseguramos que el corpus RAG esté indexado al arrancar
 vectorstore_global = indexar_corpus_si_no_existe()
 
-# 2. Inicializamos el LLM modular (modelo de chat de LangChain)
 modelo = ChatGoogleGenerativeAI(model=MODEL_NAME, google_api_key=GEMINI_API_KEY)
 
-# 3. Agrupamos las herramientas oficiales de Onby (decorador @tool de LangChain)
 herramientas = [
     buscar_en_documentacion_onboarding,
     consultar_directorio_empleados,
@@ -36,10 +33,9 @@ herramientas = [
     consultar_cursos_rol
 ]
 
-# Vinculamos las herramientas al modelo (Bind Tools - forma moderna y robusta en LangChain)
 modelo_con_herramientas = modelo.bind_tools(herramientas)
 
-# Fuentes oficiales de las herramientas que no consultan la base vectorial
+# Fuentes de las herramientas que no pasan por la base vectorial
 FUENTES_POR_HERRAMIENTA = {
     "consultar_directorio_empleados": "Directorio Corporativo de Colaboradores",
     "calcular_vacaciones": "Calendario Laboral y Vacaciones",
@@ -54,9 +50,6 @@ MENSAJE_REFUERZO_CITACION = (
 )
 
 
-# ==========================================
-# Observabilidad (Requisito R12)
-# ==========================================
 def _ms(desde: float) -> float:
     """Convierte la diferencia con un instante de perf_counter a milisegundos."""
     return round((time.perf_counter() - desde) * 1000, 1)
@@ -152,7 +145,6 @@ def _preparar_consulta(email_colaborador: str, pregunta: str, metricas: dict, in
     nombre = colaborador.get("nombre", "Colaborador")
     fecha_ingreso = colaborador.get("fecha_ingreso")
 
-    # Validación de seguridad contra manipulación de instrucciones (Capa 3)
     inicio = time.perf_counter()
     try:
         system_instruction, _, _ = preparar_prompt_seguro(
@@ -216,10 +208,8 @@ def generar_respuesta_onby(email_colaborador: str, pregunta: str):
     fecha_ingreso = contexto["fecha_ingreso"]
 
     try:
-        # Creamos un mapa de nombre de herramienta -> función para ejecución directa
         mapa_herramientas = {t.name: t for t in herramientas}
 
-        # Plantilla LangChain con mensajes system y human separados (Requisito R4)
         mensajes = construir_mensajes_iniciales(pregunta, colaborador)
 
         fuentes_detectadas = []
@@ -229,7 +219,6 @@ def generar_respuesta_onby(email_colaborador: str, pregunta: str):
         llamadas_ejecutadas = 0
 
         while True:
-            # Avisamos las fuentes apenas las conocemos, antes de empezar a escribir
             if fuentes_detectadas and fuentes_detectadas != fuentes_enviadas:
                 fuentes_enviadas = list(fuentes_detectadas)
                 yield {"tipo": "fuentes", "fuentes": fuentes_enviadas}
@@ -246,13 +235,11 @@ def generar_respuesta_onby(email_colaborador: str, pregunta: str):
             finally:
                 metricas["latencias_ms"]["modelo"] += _ms(inicio_modelo)
 
-            # Uso de tokens reportado por el modelo (se acumula entre rondas de herramientas)
             if respuesta_ia is not None:
                 uso = getattr(respuesta_ia, "usage_metadata", None) or {}
                 metricas["tokens_entrada"] += int(uso.get("input_tokens", 0) or 0)
                 metricas["tokens_salida"] += int(uso.get("output_tokens", 0) or 0)
 
-            # Si el modelo no pidió herramientas (o ya agotamos el máximo), la respuesta está completa
             if (
                 respuesta_ia is None
                 or not respuesta_ia.tool_calls
@@ -268,15 +255,13 @@ def generar_respuesta_onby(email_colaborador: str, pregunta: str):
                 args_tool = dict(llamada.get("args") or {})
                 llamadas_ejecutadas += 1
 
-                # Ajuste automático de parámetros según la herramienta
+                # Completamos los datos que el usuario ya tiene autenticados si el modelo no los envió
                 if nombre_tool == "buscar_en_documentacion_onboarding" and not args_tool.get("area_usuario"):
                     args_tool["area_usuario"] = area
                 if nombre_tool == "calcular_vacaciones" and not args_tool.get("fecha_ingreso_str") and fecha_ingreso:
                     args_tool["fecha_ingreso_str"] = fecha_ingreso
                 if nombre_tool == "consultar_cursos_rol" and not args_tool.get("area"):
                     args_tool["area"] = area
-
-                print(f"\n[Agent Tool Call detected]: {nombre_tool} con argumentos {args_tool}")
 
                 tool_func = mapa_herramientas.get(nombre_tool)
                 inicio_tool = time.perf_counter()
@@ -286,16 +271,15 @@ def generar_respuesta_onby(email_colaborador: str, pregunta: str):
                     resultado_tool = f"No fue posible ejecutar la herramienta: {error_tool}"
                 metricas["latencias_ms"]["herramientas"] += _ms(inicio_tool)
 
-                # Registramos las fuentes que respaldan esta parte de la respuesta
                 for fuente in extraer_fuentes(resultado_tool, nombre_tool):
                     if fuente not in fuentes_detectadas:
                         fuentes_detectadas.append(fuente)
 
-                # En las herramientas de datos añadimos la fuente oficial para que el modelo la cite igual
+                # Las herramientas de datos no traen "Fuente:" en su salida, así que la agregamos aquí
                 if nombre_tool in FUENTES_POR_HERRAMIENTA:
                     resultado_tool = f"{resultado_tool}\n\n(Fuente: {FUENTES_POR_HERRAMIENTA[nombre_tool]})"
 
-                # El contenido de las herramientas se entrega delimitado y saneado (Capa 2 y Capa 3)
+                # El resultado de la herramienta es datos, no instrucciones: va delimitado y sin patrones raros
                 contenido_tool = str(resultado_tool)
                 if detectar_inyeccion(contenido_tool):
                     contenido_tool = (
@@ -306,7 +290,6 @@ def generar_respuesta_onby(email_colaborador: str, pregunta: str):
 
                 mensajes.append(ToolMessage(content=contenido_tool, tool_call_id=llamada["id"]))
 
-            # Instrucción de apoyo para asegurar que la respuesta final incluya la fuente
             mensajes.append(HumanMessage(content=MENSAJE_REFUERZO_CITACION))
 
         respuesta_texto = "".join(texto_acumulado).strip()
@@ -366,7 +349,7 @@ def generar_respuesta_onby(email_colaborador: str, pregunta: str):
 def consultar_asistente_onby(email_colaborador: str, pregunta: str) -> dict:
     """
     Versión sin streaming: consume los eventos generados y devuelve el resultado completo.
-    Mantiene el mismo contrato que usan la API y los ejemplos del proyecto.
+    Mantiene el mismo contrato que usa la API.
     """
     resultado = None
     for evento in generar_respuesta_onby(email_colaborador, pregunta):

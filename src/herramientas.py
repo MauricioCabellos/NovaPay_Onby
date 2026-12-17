@@ -4,9 +4,6 @@ from langchain_core.tools import tool
 from src.config import COLABORADORES_PATH
 from src.vectorstore import obtener_retriever_con_filtro
 
-# ==========================================
-# 1. HERRAMIENTA RAG (Documentación Interna)
-# ==========================================
 @tool
 def buscar_en_documentacion_onboarding(consulta: str, area_usuario: str = "General") -> str:
     """
@@ -21,7 +18,6 @@ def buscar_en_documentacion_onboarding(consulta: str, area_usuario: str = "Gener
         if not documentos:
             return "No se encontró información en la documentación oficial para esa consulta."
         
-        # Consolidamos los fragmentos recuperados con sus fuentes
         resultados = []
         for i, doc in enumerate(documentos, 1):
             fuente = doc.metadata.get("source", "manual_general.md")
@@ -31,9 +27,6 @@ def buscar_en_documentacion_onboarding(consulta: str, area_usuario: str = "Gener
     except Exception as e:
         return f"Error al consultar la documentación: {str(e)}"
 
-# ==========================================
-# 2. HERRAMIENTA DE DIRECTORIO DE PERSONAL
-# ==========================================
 @tool
 def consultar_directorio_empleados(nombre_o_correo: str) -> str:
     """
@@ -61,13 +54,10 @@ def consultar_directorio_empleados(nombre_o_correo: str) -> str:
         if not coincidencias:
             return f"No se encontraron colaboradores que coincidan con '{nombre_o_correo}' en el directorio."
             
-        return "\n\n".join(coincidencias[:5]) # Retornamos hasta 5 coincidencias relevantes
+        return "\n\n".join(coincidencias[:5])
     except Exception as e:
         return f"Error al consultar el directorio de empleados: {str(e)}"
 
-# ==========================================
-# 3. HERRAMIENTA DE CÁLCULO DE VACACIONES
-# ==========================================
 @tool
 def calcular_vacaciones(fecha_ingreso_str: str) -> str:
     """
@@ -82,14 +72,11 @@ def calcular_vacaciones(fecha_ingreso_str: str) -> str:
         if fecha_ingreso > hoy:
             return "La fecha de ingreso es posterior al día de hoy. Por favor verifica los datos."
             
-        # Cálculo de meses trabajados
         diferencia_dias = (hoy - fecha_ingreso).days
         meses_trabajados = diferencia_dias / 30.44
         
-        # Política NovaPay: 1.25 días por mes trabajado (15 días al año)
+        # 15 días al año = 1,25 días por mes; se exigen 6 meses para poder usarlos
         dias_acumulados = round(meses_trabajados * 1.25, 1)
-        
-        # Elegibilidad: primeros 6 meses de carencia
         elegible = meses_trabajados >= 6
         
         mensaje_elegibilidad = (
@@ -109,9 +96,6 @@ def calcular_vacaciones(fecha_ingreso_str: str) -> str:
     except Exception as e:
         return f"Error al calcular las vacaciones: {str(e)}"
 
-# ==========================================
-# 4. HERRAMIENTA DE CURSOS Y E-LEARNING POR ÁREA
-# ==========================================
 @tool
 def consultar_cursos_rol(area: str) -> str:
     """
@@ -121,7 +105,6 @@ def consultar_cursos_rol(area: str) -> str:
     """
     area_normalizada = area.strip().capitalize()
     
-    # Catálogo de cursos corporativos por área (respaldado por los manuales del corpus)
     cursos_por_area = {
         "Ti": (
             "Cursos Obligatorios para TI:\n"
@@ -157,6 +140,5 @@ def consultar_cursos_rol(area: str) -> str:
         )
     }
     
-    # Buscamos el área específica, si no existe retornamos los generales
     info_cursos = cursos_por_area.get(area_normalizada, cursos_por_area["General"])
     return f"Catálogo de capacitación para el área de [{area_normalizada}]:\n\n{info_cursos}"
