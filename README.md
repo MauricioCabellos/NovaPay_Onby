@@ -8,7 +8,7 @@ Proyecto de la **Especialización en Desarrollo con IA Generativa (Accenture / S
 
 ▶️ **Enlace al video:** `[COMPLETAR_ENLACE_DEL_VIDEO]`
 
-> Reemplazar el texto anterior por el enlace público del video (máximo 5 minutos) que muestra: solución levantada con Docker, consulta de punta a punta, ataque de prompt injection bloqueado y registro de observabilidad. El guion paso a paso está en [`docs/guion_demo_video.md`](docs/guion_demo_video.md).
+> Reemplazar el texto anterior por el enlace público del video (máximo 5 minutos) que muestra: solución levantada con Docker, consulta de punta a punta, ataque de prompt injection bloqueado y registro de observabilidad.
 
 ---
 
@@ -119,12 +119,6 @@ curl -N -X POST http://localhost:8000/api/chat/stream \
   -d '{"email":"mauricio.cabellos@novapay.cl","pregunta":"¿Quién es el VP de Ingeniería?"}'
 ```
 
-También puedes ejecutar la demostración de consola de los 3 casos (consulta con RAG, directorio y ataque bloqueado):
-
-```bash
-python3 ejemplo_gate_2.py
-```
-
 ---
 
 ## Endpoints de la API (R7)
@@ -198,8 +192,6 @@ python3 -m pytest -v
 - [`docs/decision_arquitectura.md`](docs/decision_arquitectura.md): comparación de modelos (costo, latencia, estabilidad) y justificación de `gemini-3.5-flash-lite`.
 - [`docs/ficha_diseno_funcional.md`](docs/ficha_diseno_funcional.md): problema de negocio, requisitos funcionales/no funcionales y criterios de aceptación.
 - [`docs/limites_autonomia_agente.md`](docs/limites_autonomia_agente.md): herramientas, nivel de riesgo y revisión de trazas.
-- [`docs/guion_demo_video.md`](docs/guion_demo_video.md): guion cronometrado del video demostrativo (R13).
-- [`docs/tareas_pendientes.md`](docs/tareas_pendientes.md): plan de trabajo y estado de las fases.
 - [`frontend/README.md`](frontend/README.md): detalle del frontend y contrato de la API.
 
 ### Uso de LangChain (R2)
@@ -221,7 +213,7 @@ Se implementaron **RAG y agentes** (2 de las 3 técnicas de R3); la justificaci�
 3. **Detección de patrones antes del LLM:** regex multilingües en `detectar_inyeccion` (`src/seguridad.py`); el ataque se bloquea sin llamar al modelo y se audita como `INTENTO_PROMPT_INJECTION`. Los documentos recuperados que contienen patrones sospechosos se descartan.
 4. **Datos sensibles en logs:** RUT, tarjetas, correos y teléfonos se enmascaran con `redactar_datos_sensibles`.
 
-La demo `ejemplo_gate_2.py` incluye el caso de ataque bloqueado.
+Las pruebas automáticas incluyen el caso de ataque bloqueado antes de llamar al modelo.
 
 ---
 
@@ -260,12 +252,11 @@ docker compose exec onby tail -n 5 /app/logs/onboarding_audit.jsonl
 ├── Dockerfile / docker-compose.yml / .dockerignore
 ├── requirements.txt / pytest.ini / .env.example / .gitignore
 ├── README.md
-├── ejemplo_gate_2.py              # demo de consola: RAG, directorio y ataque bloqueado
 ├── api/main.py                    # punto de entrada alternativo: uvicorn api.main:app
 ├── data/
 │   ├── colaboradores.json         # 148 colaboradores simulados
 │   └── corpus_onboarding/         # 11 manuales markdown simulados
-├── docs/                          # arquitectura, decisiones, ficha funcional, guion video
+├── docs/                          # arquitectura, decisiones y ficha funcional
 ├── frontend/                      # landing + chat (HTML/Tailwind/JS) y assets
 ├── src/
 │   ├── main.py                    # API FastAPI + sirve el frontend
@@ -293,7 +284,7 @@ docker compose exec onby tail -n 5 /app/logs/onboarding_audit.jsonl
 | R2 | Uso de LangChain (modelo de chat, `ChatPromptTemplate`, `@tool` y retriever) | `src/agente.py`, `src/prompts.py`, `src/herramientas.py`, `src/vectorstore.py`, `src/pipeline_texto.py`; tabla en este README y `docs/arquitectura.md` |
 | R3 | Al menos 2 de 3 técnicas: RAG y agentes, con justificación en `docs/` | `src/vectorstore.py` + `src/agente.py`; justificación en `docs/arquitectura.md` (§3.1) |
 | R4 | Plantilla con instrucciones de sistema y humanas separadas; respuesta como texto | `src/prompts.py` (`ChatPromptTemplate` system + human), pruebas `test_r4_*` |
-| R5 | 3 capas contra prompt injection visibles en código y ataque bloqueado en la demo | `src/prompts.py`, `src/seguridad.py`, `src/agente.py`; `ejemplo_gate_2.py` caso 3; pruebas `test_r5_*` y `tests/test_seguridad.py` |
+| R5 | 3 capas contra prompt injection visibles en código y ataque bloqueado en la demo | `src/prompts.py`, `src/seguridad.py`, `src/agente.py`; pruebas `test_r5_*` y `tests/test_seguridad.py` |
 | R6 | Corpus ≥3 documentos, comando de indexación sin duplicar y búsqueda que muestre chunks | `data/corpus_onboarding/` (11 manuales), `src/rag_indexer.py` (`indexar`, `buscar`), `src/vectorstore.py`; pruebas `test_r6_*` |
 | R7 | FastAPI con `/salud` y endpoint de consulta, validación Pydantic, errores JSON uniformes y `/docs` | `src/main.py` (implementación) y `api/main.py` (reexporta `app` para `uvicorn api.main:app`); pruebas `test_r7_*` y `tests/test_api.py` |
 | R8 | `pytest -v` con pruebas para R4, R5, R6 y R7 sin llamar al modelo real | `tests/test_requisitos_entrega.py`, `tests/test_criterios_gate.py` y resto de `tests/` (106 pruebas) |
@@ -301,7 +292,7 @@ docker compose exec onby tail -n 5 /app/logs/onboarding_audit.jsonl
 | R10 | Sin claves en el repositorio; `.env` en `.gitignore`; `.env.example` sin valores reales | `.gitignore`, `.env.example`; prueba `test_r10_*`; historial de Git sin `.env` |
 | R11 | `Dockerfile` y `docker-compose.yml`; `docker compose up` levanta todo; secreto por `.env` y vector store en volumen | `Dockerfile`, `docker-compose.yml`, `.dockerignore`; volúmenes `chroma_db` y `audit_logs` |
 | R12 | Cada consulta agrega una línea a `logs/*.jsonl` con fecha, pregunta, latencia por etapa, tokens de entrada/salida y costo estimado | `src/agente.py` (`_registrar...` métricas), `src/auditoria.py`, `logs/onboarding_audit.jsonl`; pruebas `test_r12_*` |
-| R13 | Video demostrativo de máximo 5 minutos con Docker, consulta, ataque bloqueado y observabilidad; enlace en el README | Sección **Video demostrativo** de este README + guion en `docs/guion_demo_video.md` |
+| R13 | Video demostrativo de máximo 5 minutos con Docker, consulta, ataque bloqueado y observabilidad; enlace en el README | Sección **Video demostrativo** de este README |
 
 ---
 

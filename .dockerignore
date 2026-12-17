@@ -28,6 +28,5 @@ tests/
 pytest.ini
 docs/
 temp_landing/
-ejemplo_gate_2.py
 README.md
 frontend/README.md
