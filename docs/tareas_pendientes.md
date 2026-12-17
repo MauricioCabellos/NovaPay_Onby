@@ -27,16 +27,32 @@ Este documento detalla el orden secuencial de las etapas próximas para la evolu
 
 ### Fase 3: Pruebas y Validación (`tests/`)
 
-- [x] **Suite de Pruebas Automatizadas con `pytest`** (`python3 -m pytest`):
-  - 86 pruebas que no llaman al modelo real (usan dobles de prueba), por lo que son rápidas y no consumen cuota.
+- [x] **Suite de Pruebas Automatizadas con `pytest`** (`python3 -m pytest -v`):
+  - 106 pruebas que no llaman al modelo real (usan dobles de prueba), por lo que son rápidas y no consumen cuota.
   - Pruebas unitarias para autenticación, seguridad, procesamiento del corpus, herramientas RAG y auditoría.
-  - Pruebas del agente: citación de fuentes, uso de varias herramientas, bloqueo de inyección y fallos controlados.
-  - Pruebas de los endpoints de FastAPI: códigos de respuesta, CORS y manejo de excepciones.
-  - Archivo `tests/test_criterios_gate.py` con una prueba explícita por cada criterio no negociable del Gate.
+  - Pruebas del agente: citación de fuentes, uso de varias herramientas, bloqueo de inyección, streaming y fallos controlados.
+  - Pruebas de los endpoints de FastAPI: `/salud`, códigos de respuesta, errores JSON uniformes, CORS y manejo de excepciones.
+  - `tests/test_criterios_gate.py`: una prueba explícita por cada criterio no negociable del Gate.
+  - `tests/test_requisitos_entrega.py`: pruebas explícitas de R4, R5, R6, R7, R10 y R12 de la entrega final.
 
 ### Fase 4: Contenedorización y Despliegue (`Dockerfile` & `docker-compose.yml`)
 
-- [ ] **Empaquetado Completo en Docker:**
-  - Contenedor del backend (FastAPI + ChromaDB).
-  - Contenedor del frontend (servidor estático ligero).
-  - Orquestación con `docker compose up`.
+- [x] **Empaquetado Completo en Docker:**
+  - Un solo contenedor con FastAPI + ChromaDB + frontend estático (misma dirección para página y API).
+  - Orquestación con `docker compose up --build` (la página queda en `http://localhost:8000`).
+  - Volúmenes persistentes para `chroma_db` (base vectorial) y `audit_logs` (auditoría).
+  - Secretos leídos desde `.env` en tiempo de ejecución (nunca dentro de la imagen) y `.dockerignore` excluye `.env`, `venv/` y datos locales.
+  - Healthcheck con espera de hasta 5 minutos en el primer arranque (indexación inicial del corpus).
+
+### Fase 5: Requisitos de Entrega Final (R1–R13)
+
+- [x] **R1–R3:** Aplicación de punta a punta, uso de LangChain (modelo de chat, `ChatPromptTemplate`, `@tool`, retriever) con RAG + agentes justificados en `docs/arquitectura.md`.
+- [x] **R4–R5:** Plantilla `system`/`human` separada en `src/prompts.py`, 3 capas anti prompt injection visibles y ataque bloqueado en la demo.
+- [x] **R6:** Corpus de 11 manuales, comando idempotente `python3 -m src.rag_indexer indexar` y búsqueda de prueba `python3 -m src.rag_indexer buscar "..." --area TI`.
+- [x] **R7:** FastAPI con `/salud`, `/api/auth`, `/api/chat`, `/api/chat/stream`, validación Pydantic, errores con formato JSON uniforme y documentación en `/docs`.
+- [x] **R8:** Pruebas pytest para R4, R5, R6 y R7 (y R10/R12) sin llamar al modelo real; `pytest -v` en verde.
+- [x] **R9:** README actualizado + `docs/arquitectura.md` con diagramas Mermaid y justificación de decisiones.
+- [x] **R10:** `.env` ignorado en Git, `.env.example` sin valores reales y sin claves en el historial.
+- [x] **R11:** `Dockerfile` y `docker-compose.yml` funcionando con `docker compose up`.
+- [x] **R12:** Observabilidad por consulta en `logs/onboarding_audit.jsonl` (fecha, pregunta redactada, latencias por etapa, tokens de entrada/salida y costo estimado).
+- [x] **R9/R13:** Guion del video demostrativo en `docs/guion_demo_video.md` y espacio para el enlace en el README (el video debe grabarlo el autor y pegar el enlace).

@@ -19,15 +19,19 @@ El equipo de RRHH y Soporte Técnico de NovaPay atiende unas 50 consultas semana
 ### Alcance
 Imprescindible: RF-01, RF-02, RF-03, RNF-01, RNF-02
 Deseable: Implementación de memoria de contexto entre interacciones conversacionales sucesivas.
-Fuera de alcance: Interfaz gráfica web de usuario (frontend con historial persistente) y conexión en tiempo real con sistemas ERP o de planillas reales de la empresa (se utilizan datos y corpus simulados).
+Fuera de alcance original: conexión en tiempo real con sistemas ERP o de planillas reales de la empresa (se utilizan datos y corpus simulados). La interfaz gráfica web, inicialmente fuera de alcance, se incorporó como valor agregado con el diseño entregado (`frontend/index.html`), autenticación simulada por correo corporativo y visualización de fuentes.
 
-## 3. Arquitectura de la solución
-Referencia al diagrama en `docs/DiagramaArquitectura.png`. 
+## 3. Arquitectura de la solución (actualizada a la entrega final)
+
+El diagrama vigente y el flujo de una consulta están en [`docs/arquitectura.md`](./arquitectura.md).
 - **Modelo:** gemini-3.5-flash-lite (seleccionado por su estabilidad, balance de latencia y costo controlado).
-- **Vector Store:** ChromaDB con persistencia local para el almacenamiento e indexación del corpus de onboarding.
-- **Orquestación:** Flujo modular en Python para la recuperación semántica, armado de prompts dinámicos y manejo de reintentos.
-- **Exposición:** Servicio FastAPI con un endpoint de consulta.
-- **Empaquetado:** Imagen Docker con el índice montado como volumen.
+- **Framework:** LangChain (`ChatGoogleGenerativeAI`, `ChatPromptTemplate`, `@tool`, retriever sobre ChromaDB, `RecursiveCharacterTextSplitter`).
+- **Vector Store:** ChromaDB con persistencia local (y volumen Docker) para el almacenamiento e indexación del corpus de onboarding (242 fragmentos, chunks de 500 caracteres, solapamiento 50, filtro por área, k=3).
+- **Orquestación:** Agente con 4 herramientas (`buscar_en_documentacion_onboarding`, `consultar_directorio_empleados`, `calcular_vacaciones`, `consultar_cursos_rol`) y bucle explícito de tool calls con streaming.
+- **Exposición:** Servicio FastAPI con `/salud`, `/api/auth`, `/api/chat`, `/api/chat/stream` y documentación en `/docs`; además sirve el frontend en la raíz.
+- **Seguridad:** 3 capas contra prompt injection + redacción de datos sensibles en logs.
+- **Observabilidad:** `logs/onboarding_audit.jsonl` con una línea JSON por consulta (fecha, pregunta redactada, latencia por etapa, tokens de entrada/salida y costo estimado).
+- **Empaquetado:** Imagen Docker con `docker compose up` y el índice vectorial montado como volumen.
 
 ## 4. Criterios de aceptación
 - CA-01 (RF-01): Al enviar la pregunta "¿Cuáles son los beneficios de la empresa?" al endpoint de consulta, la respuesta se entrega en formato JSON estructurado con los campos de respuesta y metadatos.

@@ -69,7 +69,7 @@ def indexar_corpus_si_no_existe():
 
     return vs
 
-def obtener_retriever_con_filtro(area_colaborador: str, k: int = 4):
+def obtener_retriever_con_filtro(area_colaborador: str, k: int = 3):
     """
     Retorna un retriever configurado con filtrado por metadatos.
     Permite recuperar información general (aplicable a todos) + la específica del área del colaborador.

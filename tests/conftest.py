@@ -15,7 +15,15 @@ os.environ.setdefault("GEMINI_API_KEY", "clave-de-prueba-para-tests")
 # sean rápidas, deterministas y no consuman cuota de la API.
 import src.vectorstore as vectorstore  # noqa: E402
 
+_INDEXAR_CORPUS_REAL = vectorstore.indexar_corpus_si_no_existe
 vectorstore.indexar_corpus_si_no_existe = lambda: None
+
+
+@pytest.fixture
+def indexador_real(monkeypatch):
+    """Restaura el indexador real para las pruebas de idempotencia (con Chroma simulado)."""
+    monkeypatch.setattr(vectorstore, "indexar_corpus_si_no_existe", _INDEXAR_CORPUS_REAL)
+    return _INDEXAR_CORPUS_REAL
 
 
 @pytest.fixture(scope="session", autouse=True)

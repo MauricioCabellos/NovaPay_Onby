@@ -49,6 +49,11 @@ if not logger.handlers:
 
 logger.propagate = False
 
+def generar_trace_id() -> str:
+    """Genera un identificador de traza con formato corporativo (trace-<10 hex>)."""
+    return f"trace-{uuid.uuid4().hex[:10]}"
+
+
 def registrar_evento_auditoria(
     email_usuario: str,
     area_usuario: str,
@@ -60,7 +65,7 @@ def registrar_evento_auditoria(
     """
     Registra un evento de auditoría estructurado asociado a un usuario y su interacción con el asistente Onby.
     """
-    trace_id = f"trace-{uuid.uuid4().hex[:10]}"
+    trace_id = generar_trace_id()
     
     extra_data = {
         "trace_id": trace_id,

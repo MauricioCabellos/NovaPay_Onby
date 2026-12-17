@@ -1,14 +1,18 @@
 """
 API de Onby — Asistente de Onboarding de NovaPay.
 
-Expone el agente de onboarding al frontend web mediante dos endpoints:
+Expone el agente de onboarding al frontend web mediante los siguientes endpoints:
 
-- POST /api/auth  : valida el correo corporativo y devuelve el perfil del colaborador.
-- POST /api/chat  : recibe una pregunta, la procesa con el agente y devuelve
-                    la respuesta junto a sus fuentes citadas y un trace_id de auditoría.
+- GET  /salud           : verificación de disponibilidad (alias /api/health, /health).
+- POST /api/auth        : valida el correo corporativo y devuelve el perfil del colaborador.
+- POST /api/chat        : recibe una pregunta, la procesa con el agente y devuelve
+                          la respuesta junto a sus fuentes citadas y un trace_id de auditoría.
+- POST /api/chat/stream : misma consulta entregada por partes (Server-Sent Events).
+- GET  /docs            : documentación interactiva generada por FastAPI.
 
 El diseño prioriza que ninguna excepción llegue sin control al cliente: todas las
-respuestas mantienen la misma forma (estado, respuesta, fuentes, trace_id).
+respuestas de error comparten el mismo formato JSON uniforme (estado, codigo,
+detail, respuesta, trace_id, fuentes).
 """
 
 import json
@@ -18,13 +22,16 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from src.autenticacion import autenticar_colaborador
-from src.auditoria import registrar_evento_auditoria
+from src.auditoria import registrar_evento_auditoria, generar_trace_id
+from src.config import MODEL_NAME
 
 logger = logging.getLogger("novapay_api")
 
@@ -97,6 +104,76 @@ class SolicitudConsulta(BaseModel):
     pregunta: str = Field(..., min_length=1, max_length=2000, description="Consulta del colaborador para Onby")
 
 
+# ==========================================
+# Errores con un formato JSON uniforme (Requisito R7)
+# ==========================================
+class ErrorApi(HTTPException):
+    """Excepción HTTP con un código de error propio para el contrato JSON uniforme."""
+
+    def __init__(self, status_code: int, codigo: str, detail: str, trace_id: str | None = None):
+        super().__init__(status_code=status_code, detail=detail)
+        self.codigo = codigo
+        self.trace_id = trace_id
+
+
+def cuerpo_error(codigo: str, mensaje: str, trace_id: str | None = None, **extra) -> dict:
+    """Construye el cuerpo JSON estándar de cualquier respuesta de error de la API."""
+    cuerpo = {
+        "estado": "error",
+        "codigo": codigo,
+        "detail": mensaje,
+        "respuesta": mensaje,
+        "trace_id": trace_id or generar_trace_id(),
+        "fuentes": [],
+    }
+    cuerpo.update(extra)
+    return cuerpo
+
+
+CODIGOS_POR_ESTADO_HTTP = {
+    400: "SOLICITUD_INVALIDA",
+    401: "ACCESO_DENEGADO",
+    404: "NO_ENCONTRADO",
+    422: "VALIDACION",
+    503: "SERVICIO_NO_DISPONIBLE",
+}
+
+
+@app.exception_handler(StarletteHTTPException)
+async def manejar_http_exception(request, exc: StarletteHTTPException):
+    """Traduce cualquier HTTPException (incluidos 404 de rutas) al formato JSON uniforme."""
+    codigo = getattr(exc, "codigo", None) or CODIGOS_POR_ESTADO_HTTP.get(exc.status_code, "ERROR_HTTP")
+    trace_id = getattr(exc, "trace_id", None)
+    mensaje = exc.detail if isinstance(exc.detail, str) else "No fue posible procesar la solicitud."
+    return JSONResponse(status_code=exc.status_code, content=cuerpo_error(codigo, mensaje, trace_id))
+
+
+@app.exception_handler(RequestValidationError)
+async def manejar_validacion(request, exc: RequestValidationError):
+    """Convierte los errores de validación de Pydantic (422) al formato JSON uniforme."""
+    errores = exc.errors()
+    primero = errores[0] if errores else {}
+    campo = ".".join(str(parte) for parte in primero.get("loc", []) if parte != "body")
+    if campo:
+        mensaje = f"El campo '{campo}' no es válido: {primero.get('msg', 'valor inválido')}."
+    else:
+        mensaje = "La solicitud no cumple el formato esperado."
+    return JSONResponse(status_code=422, content=cuerpo_error("VALIDACION", mensaje))
+
+
+@app.exception_handler(Exception)
+async def manejar_error_inesperado(request, exc: Exception):
+    """Red de seguridad global: ninguna excepción sin control escapa de la API."""
+    logger.exception("Error no controlado en la API: %s", exc)
+    return JSONResponse(
+        status_code=500,
+        content=cuerpo_error(
+            "ERROR_INTERNO",
+            "Ocurrió un problema técnico al procesar la solicitud. Por favor inténtalo nuevamente en unos segundos.",
+        ),
+    )
+
+
 def normalizar_email(email: str) -> str:
     return (email or "").strip().lower()
 
@@ -114,13 +191,14 @@ def normalizar_solicitud_chat(solicitud: SolicitudConsulta) -> tuple[str, str]:
     pregunta = (solicitud.pregunta or "").strip()
 
     if not es_correo_corporativo(email):
-        raise HTTPException(
+        raise ErrorApi(
             status_code=400,
+            codigo="CORREO_NO_CORPORATIVO",
             detail=f"Debes ingresar un correo corporativo terminado en @{DOMINIO_CORPORATIVO}.",
         )
 
     if not pregunta:
-        raise HTTPException(status_code=400, detail="La pregunta no puede estar vacía.")
+        raise ErrorApi(status_code=400, codigo="PREGUNTA_VACIA", detail="La pregunta no puede estar vacía.")
 
     return email, pregunta
 
@@ -135,7 +213,7 @@ def inicio():
         "servicio": "Onby — Asistente de Onboarding NovaPay",
         "estado": "operativo",
         "documentacion": "/docs",
-        "endpoints": ["/api/health", "/api/auth", "/api/chat", "/api/chat/stream"],
+        "endpoints": ["/salud", "/api/health", "/api/auth", "/api/chat", "/api/chat/stream"],
     }
 
 
@@ -145,8 +223,14 @@ def estado_servicio():
     return {
         "estado": "ok",
         "agente_listo": agente_disponible(),
-        "modelo": os.getenv("MODEL_NAME", "gemini-3.5-flash-lite"),
+        "modelo": MODEL_NAME,
     }
+
+
+@app.get("/salud", tags=["Salud"])
+def estado_salud():
+    """Endpoint de salud principal (alias en español de /api/health)."""
+    return estado_servicio()
 
 
 @app.get("/health", include_in_schema=False)
@@ -164,8 +248,9 @@ def autenticar(solicitud: SolicitudAutenticacion):
     email = normalizar_email(solicitud.email)
 
     if not es_correo_corporativo(email):
-        raise HTTPException(
+        raise ErrorApi(
             status_code=400,
+            codigo="CORREO_NO_CORPORATIVO",
             detail=f"Debes ingresar un correo corporativo terminado en @{DOMINIO_CORPORATIVO}.",
         )
 
@@ -173,22 +258,25 @@ def autenticar(solicitud: SolicitudAutenticacion):
         colaborador = autenticar_colaborador(email)
     except Exception as error:
         logger.error("Fallo al leer el directorio de colaboradores: %s", error)
-        raise HTTPException(
+        raise ErrorApi(
             status_code=503,
+            codigo="DIRECTORIO_NO_DISPONIBLE",
             detail="El directorio de colaboradores no está disponible en este momento.",
         )
 
     if not colaborador:
-        registrar_evento_auditoria(
+        trace_id = registrar_evento_auditoria(
             email_usuario=email,
             area_usuario="DESCONOCIDA",
             evento="ACCESO_DENEGADO",
             estado_seguridad="RECHAZADO_AUTENTICACION",
             detalles={"motivo": "correo_no_registrado", "origen": "api_auth"},
         )
-        raise HTTPException(
+        raise ErrorApi(
             status_code=401,
+            codigo="ACCESO_DENEGADO",
             detail="El correo no está registrado en el directorio de NovaPay.",
+            trace_id=trace_id,
         )
 
     area = colaborador.get("area", "General")
@@ -226,18 +314,27 @@ def conversar(solicitud: SolicitudConsulta):
             evento="ERROR_NO_CONTROLADO",
             pregunta=pregunta,
             estado_seguridad="ERROR",
-            detalles={"error": str(error), "origen": "api_chat"},
+            detalles={
+                "error": str(error),
+                "origen": "api_chat",
+                "modelo": MODEL_NAME,
+                "latencias_ms": {
+                    "autenticacion": 0.0, "seguridad": 0.0, "herramientas": 0.0,
+                    "modelo": 0.0, "total": 0.0,
+                },
+                "tokens_entrada": 0,
+                "tokens_salida": 0,
+                "costo_estimado_usd": 0.0,
+            },
         )
         logger.exception("Error no controlado al procesar la consulta")
         return JSONResponse(
             status_code=500,
-            content={
-                "estado": "error",
-                "codigo": "ERROR_INTERNO",
-                "trace_id": trace_id,
-                "respuesta": "Ocurrió un problema técnico al procesar tu consulta. Por favor inténtalo nuevamente en unos segundos.",
-                "fuentes": [],
-            },
+            content=cuerpo_error(
+                "ERROR_INTERNO",
+                "Ocurrió un problema técnico al procesar tu consulta. Por favor inténtalo nuevamente en unos segundos.",
+                trace_id,
+            ),
         )
 
     estado = resultado.get("estado", "error")
@@ -250,6 +347,8 @@ def conversar(solicitud: SolicitudConsulta):
         "colaborador": resultado.get("colaborador"),
         "area": resultado.get("area"),
     }
+    if estado != "exito":
+        cuerpo["detail"] = cuerpo["respuesta"]
 
     if estado == "rechazado":
         return JSONResponse(status_code=401, content=cuerpo)
@@ -279,16 +378,29 @@ def conversar_stream(solicitud: SolicitudConsulta):
                 evento="ERROR_NO_CONTROLADO",
                 pregunta=pregunta,
                 estado_seguridad="ERROR",
-                detalles={"error": str(error), "origen": "api_chat_stream"},
+                detalles={
+                    "error": str(error),
+                    "origen": "api_chat_stream",
+                    "modelo": MODEL_NAME,
+                    "latencias_ms": {
+                        "autenticacion": 0.0, "seguridad": 0.0, "herramientas": 0.0,
+                        "modelo": 0.0, "total": 0.0,
+                    },
+                    "tokens_entrada": 0,
+                    "tokens_salida": 0,
+                    "costo_estimado_usd": 0.0,
+                },
             )
             logger.exception("Error no controlado durante el streaming de la respuesta")
+            mensaje = "Ocurrió un problema técnico al procesar tu consulta. Por favor inténtalo nuevamente en unos segundos."
             payload = {
                 "tipo": "error",
                 "resultado": {
                     "estado": "error",
                     "codigo": "ERROR_INTERNO",
+                    "detail": mensaje,
                     "trace_id": trace_id,
-                    "respuesta": "Ocurrió un problema técnico al procesar tu consulta. Por favor inténtalo nuevamente en unos segundos.",
+                    "respuesta": mensaje,
                     "fuentes": [],
                 },
             }
