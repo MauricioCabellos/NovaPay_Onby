@@ -6,9 +6,11 @@ Cada respuesta cita su fuente, los intentos de manipular las instrucciones se bl
 
 ## Video de demostración
 
-**Enlace:** `[PEGAR_AQUÍ_EL_ENLACE_DEL_VIDEO]`
+El video que explica cómo funciona Onby está en [`docs/MauricioCabellos_Onby.mp4`](docs/MauricioCabellos_Onby.mp4) (4 min 43 s).
 
-El video debe durar 5 minutos como máximo y mostrar la aplicación levantada con Docker, una consulta de punta a punta, un ataque de prompt injection bloqueado y el registro de observabilidad.
+## Cómo ingresar
+
+Abre **http://localhost:8000** e ingresa con el correo **`mauricio.cabellos@novapay.cl`**. No requiere contraseña: la autenticación es simulada y valida que el correo exista en el directorio de NovaPay.
 
 ## Levantar todo con Docker
 
@@ -24,7 +26,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Luego abre **http://localhost:8000**. El mismo contenedor sirve la página y la API, así que no hay que levantar nada más ni configurar CORS.
+Luego abre **http://localhost:8000** e ingresa con `mauricio.cabellos@novapay.cl`. El mismo contenedor sirve la página y la API, así que no hay que levantar nada más ni configurar CORS.
 
 Detalles a tener en cuenta:
 
@@ -134,11 +136,11 @@ Las pruebas no llaman al modelo real ni generan embeddings: usan modelos, retrie
 
 ## Arquitectura y decisiones
 
-El diagrama de arquitectura, el flujo de una consulta (ambos en Mermaid) y la justificación de las decisiones están en [`docs/arquitectura.md`](docs/arquitectura.md). En resumen:
+El diagrama de arquitectura, el flujo de una consulta (ambos en Mermaid) y la justificación de las decisiones están en [`docs/arquitectura_final.md`](docs/arquitectura_final.md). En resumen:
 
 - **RAG + agente** en vez de una cadena fija: los manuales se buscan en ChromaDB con embeddings de Gemini y un filtro por área; los datos dinámicos se resuelven con herramientas `@tool` que el modelo decide usar.
 - **Modelo `gemini-3.5-flash-lite`**: la comparación de costo, latencia y estabilidad entre los candidatos está en [`docs/decision_arquitectura.md`](docs/decision_arquitectura.md).
-- **Chunks de 500 caracteres con 50 de solapamiento y `k=3`**: el detalle del porqué está en `docs/arquitectura.md`.
+- **Chunks de 500 caracteres con 50 de solapamiento y `k=3`**: el detalle del porqué está en `docs/arquitectura_final.md`.
 - **LangChain**: `ChatGoogleGenerativeAI`, `ChatPromptTemplate`, `@tool`, `Chroma` con `GoogleGenerativeAIEmbeddings` y `RecursiveCharacterTextSplitter`.
 - **Seguridad**: mensajes system y human separados, contexto delimitado con `<contexto>`, detección de patrones sospechosos antes de llamar al LLM y redacción de datos sensibles en los logs.
 
@@ -202,17 +204,17 @@ Cada consulta agrega una línea JSON a `logs/onboarding_audit.jsonl` (dentro de 
 |---|---|
 | R1 — app funcional y ejecutable | README (Docker y local), `frontend/index.html`, `src/main.py` |
 | R2 — uso de LangChain | `src/agente.py`, `src/prompts.py`, `src/herramientas.py`, `src/vectorstore.py`, `src/pipeline_texto.py` |
-| R3 — al menos 2 de 3 técnicas | RAG (`src/vectorstore.py`) + agentes (`src/agente.py`); justificación en `docs/arquitectura.md` |
+| R3 — al menos 2 de 3 técnicas | RAG (`src/vectorstore.py`) + agentes (`src/agente.py`); justificación en `docs/arquitectura_final.md` |
 | R4 — prompts system/human y respuesta en texto | `src/prompts.py`; pruebas en `tests/test_flujo_completo.py` (`test_prompt_separa_mensajes_de_sistema_y_usuario`, `test_agente_envia_mensajes_separados_y_devuelve_texto`) |
 | R5 — 3 capas anti prompt injection | `src/prompts.py`, `src/seguridad.py`, `src/agente.py`; pruebas en `tests/test_seguridad.py` y `tests/test_flujo_completo.py` |
 | R6 — corpus, indexación idempotente y búsqueda | `data/corpus_onboarding/`, `src/rag_indexer.py`, `src/vectorstore.py`; pruebas en `tests/test_flujo_completo.py` |
 | R7 — API FastAPI, `/salud`, validación, errores uniformes, `/docs` | `src/main.py` y `api/main.py`; pruebas en `tests/test_api.py` y `tests/test_flujo_completo.py` |
 | R8 — pruebas sin LLM real | `python3 -m pytest -v`; `tests/` |
-| R9 — README, diagramas y justificación de decisiones | Este README, `docs/arquitectura.md` y `docs/decision_arquitectura.md` |
+| R9 — README, diagramas y justificación de decisiones | Este README, `docs/arquitectura_final.md` y `docs/decision_arquitectura.md` |
 | R10 — sin secretos en el repo | `.gitignore`, `.env.example`; prueba en `tests/test_flujo_completo.py` |
 | R11 — Docker con volumen para el vector store | `Dockerfile`, `docker-compose.yml`, `.dockerignore` |
 | R12 — observabilidad por consulta | `src/agente.py`, `src/auditoria.py`, `logs/onboarding_audit.jsonl`; pruebas en `tests/test_auditoria.py` y `tests/test_flujo_completo.py` |
-| R13 — video de máximo 5 minutos | Enlace al inicio de este README |
+| R13 — video de máximo 5 minutos | `docs/MauricioCabellos_Onby.mp4` |
 
 ## Limitaciones
 

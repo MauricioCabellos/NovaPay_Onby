@@ -8,7 +8,7 @@ Para la funcionalidad de este Asistente de Onboarding se elige el modelo **gemin
   
 ![Diagrama de Arquitectura del Asistente Onboarding](./DiagramaArquitectura.png)
 
-La arquitectura vigente del proyecto (API FastAPI, agente LangChain con herramientas, RAG en ChromaDB, frontend y Docker) y el diagrama de flujo de una consulta están documentados con diagramas Mermaid en [`docs/arquitectura.md`](./arquitectura.md). El diagrama histórico de la primera versión del cliente HTTP se conserva en `docs/DiagramaArquitectura.png`.
+La arquitectura vigente del proyecto (API FastAPI, agente LangChain con herramientas, RAG en ChromaDB, frontend y Docker) y el diagrama de flujo de una consulta están documentados con diagramas Mermaid en [`docs/arquitectura_final.md`](./arquitectura_final.md). El diagrama histórico de la primera versión del cliente HTTP se conserva en `docs/DiagramaArquitectura.png`.
 
 En la versión actual, el frontend envía la consulta al endpoint `/api/chat/stream` de FastAPI; el agente valida identidad y seguridad, arma los mensajes `system`/`human`, invoca al modelo `gemini-3.5-flash-lite` con herramientas vinculadas (`bind_tools`), ejecuta las herramientas solicitadas (búsqueda RAG en ChromaDB con filtro por área, directorio, cálculo de vacaciones y cursos), sanea y delimita el contexto recuperado, transmite la respuesta por fragmentos y registra la observabilidad (latencias por etapa, tokens y costo estimado) en `logs/onboarding_audit.jsonl`.
   

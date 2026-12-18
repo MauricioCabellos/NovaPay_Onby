@@ -23,7 +23,7 @@ Fuera de alcance original: conexión en tiempo real con sistemas ERP o de planil
 
 ## 3. Arquitectura de la solución
 
-El diagrama vigente y el flujo de una consulta están en [`docs/arquitectura.md`](./arquitectura.md).
+El diagrama vigente y el flujo de una consulta están en [`docs/arquitectura_final.md`](./arquitectura_final.md).
 - **Modelo:** gemini-3.5-flash-lite (seleccionado por su estabilidad, balance de latencia y costo controlado).
 - **Framework:** LangChain (`ChatGoogleGenerativeAI`, `ChatPromptTemplate`, `@tool`, retriever sobre ChromaDB, `RecursiveCharacterTextSplitter`).
 - **Vector Store:** ChromaDB con persistencia local (y volumen Docker) para el almacenamiento e indexación del corpus de onboarding (242 fragmentos, chunks de 500 caracteres, solapamiento 50, filtro por área, k=3).
