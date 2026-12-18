@@ -6,7 +6,9 @@ Cada respuesta cita su fuente, los intentos de manipular las instrucciones se bl
 
 ## Video de demostración
 
-El video que explica cómo funciona Onby está en [`docs/MauricioCabellos_Onby.mp4`](docs/MauricioCabellos_Onby.mp4) (4 min 43 s).
+El video que explica cómo funciona Onby está en YouTube: **https://youtu.be/KzWg95_sVXg**
+
+Como alternativa sin conexión, el archivo también está en el repositorio: [`docs/MauricioCabellos_Onby.mp4`](docs/MauricioCabellos_Onby.mp4) (4 min 43 s).
 
 ## Cómo ingresar
 
@@ -214,7 +216,7 @@ Cada consulta agrega una línea JSON a `logs/onboarding_audit.jsonl` (dentro de 
 | R10 — sin secretos en el repo | `.gitignore`, `.env.example`; prueba en `tests/test_flujo_completo.py` |
 | R11 — Docker con volumen para el vector store | `Dockerfile`, `docker-compose.yml`, `.dockerignore` |
 | R12 — observabilidad por consulta | `src/agente.py`, `src/auditoria.py`, `logs/onboarding_audit.jsonl`; pruebas en `tests/test_auditoria.py` y `tests/test_flujo_completo.py` |
-| R13 — video de máximo 5 minutos | `docs/MauricioCabellos_Onby.mp4` |
+| R13 — video de máximo 5 minutos | YouTube: https://youtu.be/KzWg95_sVXg — copia local opcional en `docs/MauricioCabellos_Onby.mp4` |
 
 ## Limitaciones
 
